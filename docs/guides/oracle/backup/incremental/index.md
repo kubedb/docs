@@ -46,8 +46,9 @@ The archived logs are what make every second restorable. The LEVEL 1 backups mak
 
 When you attach an `OracleArchiver` to an `Oracle` database, the KubeDB operator creates:
 
-- a `BackupConfiguration` named `<database-name>-archiver`, which takes the LEVEL 0 backups on schedule,
+- a `BackupConfiguration` named `<database-name>-archiver`, which takes the LEVEL 0 backups (and, if `spec.manifestBackup` is set, the manifest backups) on schedule,
 - a `Repository` named `<database-name>-full`, which holds all the backups of the database,
+- a `Repository` named `<database-name>-manifest`, which holds the manifest backups, if `spec.manifestBackup` is set,
 - a `Snapshot` named `<database-name>-incremental-snapshot`, which records the history of the incremental cycles,
 - a `Sidekick` named `<database-name>-sidekick`, which runs the incremental loop.
 
@@ -180,6 +181,12 @@ spec:
       successfulJobsHistoryLimit: 2
       failedJobsHistoryLimit: 2
     sessionHistoryLimit: 3
+  manifestBackup:
+    scheduler:
+      schedule: "*/30 * * * *"
+      successfulJobsHistoryLimit: 2
+      failedJobsHistoryLimit: 2
+    sessionHistoryLimit: 3
   incrementalBackup:
     backupInterval: 10m
     archivelogInterval: 1m
@@ -194,6 +201,7 @@ Here,
 
 - `spec.databases` selects the `Oracle` databases this archiver backs up. Here, it picks every `Oracle` in the same namespace with the label `archiver: "true"`.
 - `spec.fullBackup.scheduler.schedule` is how often a LEVEL 0 full backup is taken. Here, every 6 hours.
+- `spec.manifestBackup.scheduler.schedule` is how often the database manifests are backed up into their own repository, `<database-name>-manifest`. The manifests are the `Oracle` CR, its auth secret, the `OracleArchiver`, and the config secret and init script if the database has them. Here, every 30 minutes. Every LEVEL 0 backup also keeps a copy of the manifests, so this section is optional.
 - `spec.incrementalBackup.backupInterval` is how often a LEVEL 1 backup is taken. Here, every 10 minutes.
 - `spec.incrementalBackup.archivelogInterval` is how often the archived redo logs are shipped. Here, every minute.
 - `spec.backupStorage.ref`, `spec.retentionPolicy` and `spec.encryptionSecret` reuse the objects we created above.
@@ -248,7 +256,7 @@ Wait until the database is `Ready`,
 ```bash
 $ kubectl get oracle -n demo sample-oracle
 NAME            VERSION   MODE         STATUS   AGE
-sample-oracle   21.3.0    Standalone   Ready    9m
+sample-oracle   21.3.0    Standalone   Ready    2m12s
 ```
 
 > You can also add the label to an `Oracle` that is already running: `kubectl label oracle -n demo sample-oracle archiver=true`. Incremental backup does not need a new database.
@@ -269,34 +277,44 @@ $ kubectl get oracle -n demo sample-oracle -o jsonpath='{.spec.archiver}'
 ```bash
 $ kubectl get backupconfiguration,repository,sidekick -n demo
 NAME                                                            PHASE   PAUSED   AGE
-backupconfiguration.core.kubestash.com/sample-oracle-archiver   Ready            2m
+backupconfiguration.core.kubestash.com/sample-oracle-archiver   Ready            67m
 
-NAME                                                  INTEGRITY   SNAPSHOT-COUNT   SIZE   PHASE   LAST-SUCCESSFUL-BACKUP   AGE
-repository.storage.kubestash.com/sample-oracle-full                0                0 B    Ready                            2m
+NAME                                                      INTEGRITY   SNAPSHOT-COUNT   SIZE        PHASE   LAST-SUCCESSFUL-BACKUP   AGE
+repository.storage.kubestash.com/sample-oracle-full       true        1                2.953 GiB   Ready   67m                      67m
+repository.storage.kubestash.com/sample-oracle-manifest   true        2                4.359 KiB   Ready   22m                      67m
 
 NAME                                                    STATUS    AGE
-sidekick.apps.k8s.appscode.com/sample-oracle-sidekick   Current   2m
+sidekick.apps.k8s.appscode.com/sample-oracle-sidekick   Current   46m
 ```
 
-**Verify the full (LEVEL 0) backup:**
+**Verify the full (LEVEL 0) and manifest backups:**
 
-KubeStash takes the first LEVEL 0 as soon as the `BackupConfiguration` is ready. After that, it follows the schedule.
+KubeStash takes the first LEVEL 0 and the first manifest backup as soon as the `BackupConfiguration` is ready. After that, each follows its own schedule.
 
 ```bash
 $ kubectl get backupsession -n demo
-NAME                                            INVOKER-TYPE          INVOKER-NAME             PHASE       DURATION   AGE
-sample-oracle-archiver-full-backup-1795151405   BackupConfiguration   sample-oracle-archiver   Succeeded   2m31s      3m
+NAME                                                INVOKER-TYPE          INVOKER-NAME             PHASE       DURATION   AGE
+sample-oracle-archiver-full-backup-1795949120       BackupConfiguration   sample-oracle-archiver   Succeeded   20m51s     67m
+sample-oracle-archiver-manifest-backup-1795949120   BackupConfiguration   sample-oracle-archiver   Succeeded   14s        67m
+sample-oracle-archiver-manifest-backup-1795950000   BackupConfiguration   sample-oracle-archiver   Succeeded   13s        52m
+sample-oracle-archiver-manifest-backup-1795951800   BackupConfiguration   sample-oracle-archiver   Succeeded   17s        22m
 
 $ kubectl get snapshots -n demo -l=kubestash.com/repo-name=sample-oracle-full
-NAME                                                               REPOSITORY           SESSION       SNAPSHOT-TIME          DELETION-POLICY   PHASE       AGE
-sample-oracle-full-sample-oracle-archiver-full-backup-1795151405   sample-oracle-full   full-backup   2026-11-20T05:10:05Z   Delete            Succeeded   3m
-sample-oracle-incremental-snapshot                                 sample-oracle-full   full-backup                          Delete            Pending     3m
+NAME                                                              REPOSITORY           SESSION       SNAPSHOT-TIME          DELETION-POLICY   PHASE       AGE
+sample-oracle-full-sample-oraclearchiver-full-backup-1795949120   sample-oracle-full   full-backup   2026-11-29T10:45:40Z   Delete            Succeeded   67m
+sample-oracle-incremental-snapshot                                sample-oracle-full   full-backup                          Delete            Running     46m
+
+$ kubectl get snapshots -n demo -l=kubestash.com/repo-name=sample-oracle-manifest
+NAME                                                              REPOSITORY               SESSION           SNAPSHOT-TIME          DELETION-POLICY   PHASE       AGE
+sample-oracle-manifest-sample-oriver-manifest-backup-1795950000   sample-oracle-manifest   manifest-backup   2026-11-29T11:00:00Z   Delete            Succeeded   52m
+sample-oracle-manifest-sample-oriver-manifest-backup-1795951800   sample-oracle-manifest   manifest-backup   2026-11-29T11:30:00Z   Delete            Succeeded   22m
 ```
 
 Here,
 
-- `sample-oracle-full-sample-oracle-archiver-full-backup-*` is the LEVEL 0 full backup. A restore starts from one of these.
+- `sample-oracle-full-sample-oraclearchiver-full-backup-*` is the LEVEL 0 full backup. A restore starts from one of these. It also keeps a copy of the manifests.
 - `sample-oracle-incremental-snapshot` is not a backup. It records the history of the incremental cycles. Its `PHASE` column is not used; check its history as shown below.
+- `sample-oracle-manifest-*` are the manifest backups. The `RetentionPolicy` keeps the last ones, so the first manifest backup (`*-1795949120`) has already been cleaned up.
 
 > As with a base backup, the first backup of a database creates an Oracle wallet and restarts the database pod once.
 
@@ -306,21 +324,30 @@ The `sample-oracle-sidekick` pod stays `Running` and runs the incremental cycles
 
 ```bash
 $ kubectl get pods -n demo
-NAME                                                                READY   STATUS      RESTARTS   AGE
-retention-policy-sample-oracle-archiver-full-backup-17951514wx8fk   0/1     Completed   0          10m
-sample-oracle-0                                                     1/1     Running     0          8m
-sample-oracle-archiver-full-backup-1795151405-n4m4t                 0/1     Completed   0          10m
-sample-oracle-sidekick                                              1/1     Running     0          11m
+NAME                                                              READY   STATUS      RESTARTS   AGE
+retention-policy-sample-oracle-archiver-full-backup-179594rjbkl   0/1     Completed   0          46m
+retention-policy-sample-oracle-archiver-manifest-bac-179592vrhf   0/1     Completed   0          52m
+retention-policy-sample-oracle-archiver-manifest-bac-17959fw8jg   0/1     Completed   0          22m
+retention-policy-sample-oracle-archiver-manifest-bac-17959ngc7p   0/1     Completed   0          67m
+sample-oracle-0                                                   1/1     Running     0          57m
+sample-oracle-archiver-full-backup-1795949120-np7k6               0/1     Completed   0          67m
+sample-oracle-archiver-manifest-backup-1795949120-fx768           0/1     Completed   0          67m
+sample-oracle-archiver-manifest-backup-1795950000-xx649           0/1     Completed   0          52m
+sample-oracle-archiver-manifest-backup-1795951800-b8tn9           0/1     Completed   0          22m
+sample-oracle-sidekick                                            1/1     Running     0          46m
+trigger-sample-oracle-archiver-manifest-backup-29932500-7p57b     0/1     Completed   0          52m
+trigger-sample-oracle-archiver-manifest-backup-29932530-25kdm     0/1     Completed   0          22m
 ```
 
-You can follow the cycles in its logs. Each archived log cycle tells you how far the database can now be restored,
+You can follow the cycles in its logs. Each archived log cycle tells you how far the database can now be restored. The first lines are,
 
 ```bash
 $ kubectl logs -n demo sample-oracle-sidekick | grep -E "Initiating|shipped|incremental backup wrote"
-I1120 05:12:50.377566       1 incremental_backup.go:153] Initiating incremental backup loop for BackupConfiguration demo/sample-oracle-archiver: LEVEL 1 every 10m0s, archived logs every 1m0s...
-I1120 05:14:01.551623       1 archivelog_backup.go:176] shipped 1 archived log(s) under RMAN tag KI-D8480D9C-A20261120T051350; snapshot sample-oracle-full-sample-oracle-archiver-full-backup-1795151405 is restorable up to 2026-11-20T05:13:41Z (SCN 3712408)
-I1120 05:15:12.633007       1 archivelog_backup.go:176] shipped 2 archived log(s) under RMAN tag KI-D8480D9C-A20261120T051501; snapshot sample-oracle-full-sample-oracle-archiver-full-backup-1795151405 is restorable up to 2026-11-20T05:14:52Z (SCN 3712986)
-I1120 05:23:05.118820       1 incremental.go:219] oracle incremental backup wrote 5 piece(s), 41.3 MiB, under RMAN tag KI-D8480D9C-I20261120T052250 (LEVEL 1, parent SCN 3708101); chain recoverable to SCN 3716240 in incarnation 2
+I1129 11:06:41.802017       1 incremental_backup.go:158] Initiating incremental backup loop for BackupConfiguration demo/sample-oracle-archiver: LEVEL 1 every 10m0s, archived logs every 1m0s...
+I1129 11:08:03.155874       1 archivelog_backup.go:154] shipped 0 archived log(s) under RMAN tag KI-68122ADD-A20261129T110741; snapshot sample-oracle-full-sample-oraclearchiver-full-backup-1795949120 is restorable up to 2026-11-29T11:05:12Z (SCN 3669345)
+I1129 11:09:24.330573       1 archivelog_backup.go:154] shipped 2 archived log(s) under RMAN tag KI-68122ADD-A20261129T110903; snapshot sample-oracle-full-sample-oraclearchiver-full-backup-1795949120 is restorable up to 2026-11-29T11:08:51Z (SCN 3670439)
+...
+I1129 11:18:23.224038       1 incremental.go:210] oracle incremental backup wrote 6 piece(s), 46.750 MiB, under RMAN tag KI-68122ADD-20261129T111641 (LEVEL 1, parent SCN 3668739); chain recoverable to SCN 3672652 in incarnation 2
 ```
 
 **Verify the restorable window:**
@@ -328,9 +355,9 @@ I1120 05:23:05.118820       1 incremental.go:219] oracle incremental backup wrot
 The full backup `Snapshot` records the time range you can restore to. `oracle.kubedb.com/until-time` is the earliest point, and `oracle.kubedb.com/log-until-time` is the latest. The latest point moves forward with every archived log cycle.
 
 ```bash
-$ kubectl get snapshot -n demo sample-oracle-full-sample-oracle-archiver-full-backup-1795151405 -o yaml | grep -E "until-time"
-    oracle.kubedb.com/log-until-time: "2026-11-20T05:22:41Z"
-    oracle.kubedb.com/until-time: "2026-11-20T05:13:00Z"
+$ kubectl get snapshot -n demo sample-oracle-full-sample-oraclearchiver-full-backup-1795949120 -o yaml | grep -E "until-time"
+    oracle.kubedb.com/log-until-time: "2026-11-29T11:49:33Z"
+    oracle.kubedb.com/until-time: "2026-11-29T11:05:13Z"
 ```
 
 The `sample-oracle-incremental-snapshot` keeps a summary of all the cycles, across all the retained full backups,
@@ -338,9 +365,9 @@ The `sample-oracle-incremental-snapshot` keeps a summary of all the cycles, acro
 ```bash
 $ kubectl get snapshot -n demo sample-oracle-incremental-snapshot -o jsonpath='{.status.components.log.logStats}' | jq '{start, end, totalSucceededCount, totalFailedCount}'
 {
-  "start": "2026-11-20T05:13:00.000000Z",
-  "end": "2026-11-20T05:22:41.000000Z",
-  "totalSucceededCount": 10,
+  "start": "2026-11-29T11:06:28.000000Z",
+  "end": "2026-11-29T11:49:33.000000Z",
+  "totalSucceededCount": 32,
   "totalFailedCount": null
 }
 ```
@@ -395,7 +422,7 @@ To clean up the Kubernetes resources created by this tutorial, run:
 ```bash
 kubectl delete oracle -n demo sample-oracle
 kubectl delete oraclearchiver -n demo oracle-archiver
-kubectl delete repository -n demo sample-oracle-full
+kubectl delete repository -n demo sample-oracle-full sample-oracle-manifest
 kubectl delete retentionpolicy -n demo demo-retention
 kubectl delete backupstorage -n demo s3-storage
 kubectl delete secret -n demo s3-secret encrypt-secret

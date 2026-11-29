@@ -22,9 +22,12 @@ spec:
         - name: orclcred
   init:
     archiver:
-      recoveryTimestamp: "2026-11-20T05:41:30Z"
+      recoveryTimestamp: "2026-11-29T11:10:20Z"
       fullDBRepository:
         name: sample-oracle-full
+        namespace: demo
+      manifestRepository:
+        name: sample-oracle-manifest
         namespace: demo
       encryptionSecret:
         name: encrypt-secret

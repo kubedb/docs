@@ -23,6 +23,12 @@ spec:
       successfulJobsHistoryLimit: 2
       failedJobsHistoryLimit: 2
     sessionHistoryLimit: 3
+  manifestBackup:
+    scheduler:
+      schedule: "*/30 * * * *"
+      successfulJobsHistoryLimit: 2
+      failedJobsHistoryLimit: 2
+    sessionHistoryLimit: 3
   incrementalBackup:
     backupInterval: 10m
     archivelogInterval: 1m
