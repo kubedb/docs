@@ -654,11 +654,6 @@ spec:
       manifestRepository:
         name: sample-clickhouse-manifest
         namespace: demo
-      manifestOptions:
-        archiver: true
-        archiverRef:
-          name: restored-clickhouse-archiver
-          namespace: demo
       recoveryTimestamp: "2026-11-29T09:32:40Z"
   version: 25.7.1
   clusterTopology:
@@ -708,8 +703,7 @@ spec:
 Here,
 - `spec.init.archiver.fullDBRepository` refers to the `Repository` created by the `ClickHouseArchiver` (named `<ClickHouse-name>-full` by convention, i.e. `sample-clickhouse-full`).
 - `spec.init.archiver.recoveryTimestamp` specifies the point in time to recover to. KubeDB will restore the latest full backup taken before this timestamp together with the latest incremental backup taken before it.
-- `spec.init.archiver.manifestRepository` refers to the manifest `Repository` created by the `ClickHouseArchiver` (named `<ClickHouse-name>-manifest` by convention, i.e. `sample-clickhouse-manifest`). KubeDB restores the manifests from the latest manifest snapshot taken at or before `recoveryTimestamp`. If `manifestRepository` is not set, the manifests are restored from the full backup snapshot in `fullDBRepository` instead. `manifestOptions` never changes which repository is used.
-- `spec.init.archiver.manifestOptions` selects which manifests to restore. The auth secret is always restored. `archiver: true` also restores the `ClickHouseArchiver`, and `archiverRef` names the restored copy; it is needed here because `sample-clickhouse-archiver` still exists. Set `initScript: true` to also restore the init script `ConfigMap`.
+- `spec.init.archiver.manifestRepository` refers to the manifest `Repository` created by the `ClickHouseArchiver` (named `<ClickHouse-name>-manifest` by convention, i.e. `sample-clickhouse-manifest`). KubeDB restores the auth secret from the latest manifest snapshot taken at or before `recoveryTimestamp`, so the restored database uses the same credentials as the original. If `manifestRepository` is not set, the manifests are restored from the full backup snapshot in `fullDBRepository` instead.
 - `spec.init.archiver.encryptionSecret` refers to the same encryption secret used by the `ClickHouseArchiver`.
 
 ```bash
@@ -733,7 +727,7 @@ restored-clickhouse-pitr-manifest-restorer-66hzf                  0/1     Comple
 ```
 
 Here,
-- Pod `restored-clickhouse-pitr-manifest-restorer-*` restores the manifests (the auth secret and, because of `manifestOptions`, the archiver) from the `sample-clickhouse-manifest` repository.
+- Pod `restored-clickhouse-pitr-manifest-restorer-*` restores the manifests (the auth secret) from the `sample-clickhouse-manifest` repository.
 - Pod `restored-clickhouse-pitr-inc-backup-restorer-*` restores the latest full backup taken before `recoveryTimestamp` together with the latest incremental backup taken before `recoveryTimestamp`.
 
 > Note: Restore process works sequentially. Manifest Restore --> Full-backup + Incremental Restore.
@@ -792,14 +786,6 @@ admin⏎
 
 $ kubectl get secret -n demo restored-clickhouse-pitr-auth -o jsonpath='{.data.password}' | base64 -d
 psL)PHO!)ryZEcoX⏎
-```
-
-Since `spec.init.archiver.manifestOptions.archiver` is `true`, the manifest restorer also restored the `ClickHouseArchiver` under the name given in `archiverRef`. It is a copy of `sample-clickhouse-archiver` with the same backup storage, schedules and database selector. The restored database is not archived by it unless you reference it from the database's `spec.archiver.ref`.
-
-```bash
-$ kubectl get clickhousearchiver -n demo restored-clickhouse-archiver
-NAME                           AGE
-restored-clickhouse-archiver   4m22s
 ```
 
 Let's check the data on every replica of each shard,
@@ -927,7 +913,7 @@ To cleanup the Kubernetes resources created by this tutorial, run:
 ```bash
 kubectl delete clickhouse -n demo restored-clickhouse-pitr
 kubectl delete clickhouse -n demo sample-clickhouse
-kubectl delete clickhousearchiver -n demo restored-clickhouse-archiver sample-clickhouse-archiver
+kubectl delete clickhousearchiver -n demo sample-clickhouse-archiver
 kubectl delete retentionpolicies.storage.kubestash.com -n demo demo-retention
 kubectl delete backupstorage -n demo s3-storage
 kubectl delete secret -n demo s3-secret encrypt-secret
