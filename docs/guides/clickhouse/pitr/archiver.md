@@ -34,7 +34,7 @@ namespace/demo created
 
 ## Continuous Archiving
 
-Continuous archiving involves taking a periodic full backup of the `ClickHouse` cluster and, in between full backups, continuously archiving the incremental changes. To ensure continuous archiving to a remote location we need to prepare a `BackupStorage`, a `RetentionPolicy`, and a `ClickHouseArchiver` for the KubeDB managed `ClickHouse` database.
+Continuous archiving involves taking a periodic full backup of the `ClickHouse` cluster and, in between full backups, continuously archiving the incremental changes. Alongside the data, KubeDB also backs up the database manifests: the `ClickHouse` CR, its auth secret, the `ClickHouseArchiver`, and the init script `ConfigMap` if there is one. A restore can then recreate them, so the restored database gets the original credentials. To ensure continuous archiving to a remote location we need to prepare a `BackupStorage`, a `RetentionPolicy`, and a `ClickHouseArchiver` for the KubeDB managed `ClickHouse` database.
 
 ### Prepare Backend
 
@@ -131,7 +131,7 @@ secret/encrypt-secret created
 
 **Create ClickHouseArchiver CR:**
 
-`ClickHouseArchiver` is a CR provided by KubeDB for managing the continuous archiving (periodic full backup plus incremental backups) of `ClickHouse` databases.
+`ClickHouseArchiver` is a CR provided by KubeDB for managing the continuous archiving (periodic full backup plus incremental backups) and the manifest backup of `ClickHouse` databases.
 
 ```yaml
 apiVersion: archiver.kubedb.com/v1alpha1
@@ -163,6 +163,12 @@ spec:
       failedJobsHistoryLimit: 1
       schedule: "*/30 * * * *"
     sessionHistoryLimit: 2
+  manifestBackup:
+    scheduler:
+      successfulJobsHistoryLimit: 1
+      failedJobsHistoryLimit: 1
+      schedule: "*/30 * * * *"
+    sessionHistoryLimit: 2
   backupStorage:
     ref:
       name: "s3-storage"
@@ -179,6 +185,7 @@ clickhousearchiver.archiver.kubedb.com/sample-clickhouse-archiver created
 Here,
 - `spec.databases.namespaces` and `spec.databases.selector` select the target `ClickHouse` databases this archiver applies to (by namespace and label). A `ClickHouse` CR can alternatively (or additionally) reference an archiver directly via its own `spec.archiver.ref` field, as shown below.
 - `spec.fullBackup.scheduler.schedule` specifies how often a new full backup is taken. In between full backups, KubeStash continuously archives incremental changes into the same repository.
+- `spec.manifestBackup` adds a separate manifest backup session. It runs on its own schedule, set by `spec.manifestBackup.scheduler.schedule` (every 30 minutes here), and stores the manifests in a separate repository named `<ClickHouse-name>-manifest` (here, `sample-clickhouse-manifest`). Each full backup also keeps a copy of the manifests in its snapshot, so this section is optional. Use it to back up the manifests on a different schedule from the data, in a repository of their own.
 - `spec.backupStorage.ref` and `spec.retentionPolicy` reuse the `BackupStorage` and `RetentionPolicy` we created earlier.
 
 > The `KubeDB` provisioner uses `KubeStash` for the periodic full backup and a `sidekick` container for continuous incremental archiving of `ClickHouse` databases, both using the `ClickHouseBackup` driver, which runs ClickHouse's native [`BACKUP`](https://clickhouse.com/docs/operations/backup) command. Incremental backups are taken with the native `BACKUP` command using the latest full backup as the `base_backup`, and the data is restored with the native `RESTORE` command.
@@ -383,26 +390,48 @@ sample-clickhouse-archiver   Ready            15m
 
 **Verify BackupSession:**
 
-KubeStash triggers an instant full backup as soon as the `BackupConfiguration` is ready. After that, full backups are taken according to `spec.fullBackup.scheduler.schedule` (every 30 minutes here), while incremental backups are taken continuously in between.
+KubeStash triggers an instant full backup and an instant manifest backup as soon as the `BackupConfiguration` is ready. After that, full backups follow `spec.fullBackup.scheduler.schedule` and manifest backups follow `spec.manifestBackup.scheduler.schedule` (both every 30 minutes here). Incremental backups are taken continuously in between.
 
 > **Note:** You can also trigger a full backup manually at any time, but we are not doing that here. In this tutorial, we simply rely on the instant backup, the full backup schedule and the continuous incremental backups.
 
 ```bash
 $ kubectl get backupsession -n demo
-NAME                                                INVOKER-TYPE          INVOKER-NAME                 PHASE       DURATION   AGE
-sample-clickhouse-archiver-full-backup-1790745995   BackupConfiguration   sample-clickhouse-archiver   Succeeded   34s        14m
-sample-clickhouse-archiver-full-backup-1790746201   BackupConfiguration   sample-clickhouse-archiver   Succeeded   30s        11m
+NAME                                                    INVOKER-TYPE          INVOKER-NAME                 PHASE       DURATION   AGE
+sample-clickhouse-archiver-full-backup-1795944415       BackupConfiguration   sample-clickhouse-archiver   Succeeded   1m11s      3m45s
+sample-clickhouse-archiver-full-backup-1795944600       BackupConfiguration   sample-clickhouse-archiver   Succeeded   59s        60s
+sample-clickhouse-archiver-manifest-backup-1795944415   BackupConfiguration   sample-clickhouse-archiver   Succeeded   29s        3m45s
+sample-clickhouse-archiver-manifest-backup-1795944600   BackupConfiguration   sample-clickhouse-archiver   Succeeded   27s        60s
 ```
 
-Here, the first `BackupSession` is the instant full backup taken right after the `BackupConfiguration` became ready, and the second one was taken by the `*/30 * * * *` schedule.
+Here, the `*-1795944415` sessions are the instant full and manifest backups taken right after the `BackupConfiguration` became ready, and the `*-1795944600` sessions were taken by the `*/30 * * * *` schedules.
+
+**Verify Repository:**
+
+The archiver creates two repositories: `sample-clickhouse-full` for the full and incremental backups, and `sample-clickhouse-manifest` for the manifest backups.
+
+```bash
+$ kubectl get repository -n demo
+NAME                         INTEGRITY   SNAPSHOT-COUNT   SIZE        PHASE   LAST-SUCCESSFUL-BACKUP   AGE
+sample-clickhouse-full       true        2                3.560 KiB   Ready   59s                      4m5s
+sample-clickhouse-manifest   true        2                3.562 KiB   Ready   60s                      3m55s
+```
 
 **Verify Snapshot:**
 
 ```bash
 $ kubectl get snapshots -n demo -l=kubestash.com/repo-name=sample-clickhouse-full
 NAME                                                              REPOSITORY               SESSION       SNAPSHOT-TIME          DELETION-POLICY   PHASE       AGE
-sample-clickhouse-full-sample-clarchiver-full-backup-1790745995   sample-clickhouse-full   full-backup   2026-09-30T05:26:46Z   Delete            Succeeded   14m
-sample-clickhouse-full-sample-clarchiver-full-backup-1790746201   sample-clickhouse-full   full-backup   2026-09-30T05:30:01Z   Delete            Succeeded   11m
+sample-clickhouse-full-sample-clarchiver-full-backup-1795944415   sample-clickhouse-full   full-backup   2026-11-29T09:27:15Z   Delete            Succeeded   3m45s
+sample-clickhouse-full-sample-clarchiver-full-backup-1795944600   sample-clickhouse-full   full-backup   2026-11-29T09:30:01Z   Delete            Succeeded   59s
+```
+
+The manifest backups are stored as separate `Snapshots` in the `sample-clickhouse-manifest` repository,
+
+```bash
+$ kubectl get snapshots -n demo -l=kubestash.com/repo-name=sample-clickhouse-manifest
+NAME                                                              REPOSITORY                   SESSION           SNAPSHOT-TIME          DELETION-POLICY   PHASE       AGE
+sample-clickhouse-manifest-sampliver-manifest-backup-1795944415   sample-clickhouse-manifest   manifest-backup   2026-11-29T09:27:15Z   Delete            Succeeded   3m45s
+sample-clickhouse-manifest-sampliver-manifest-backup-1795944600   sample-clickhouse-manifest   manifest-backup   2026-11-29T09:30:00Z   Delete            Succeeded   60s
 ```
 
 **Verify Incremental Backup:**
@@ -412,41 +441,50 @@ Let's check the pods which are related to the backup,
 ```bash
 $ kubectl get pods -n demo
 NAME                                                              READY   STATUS      RESTARTS   AGE
-retention-policy-sample-clickhouse-archiver-full-bac-179079knjw   0/1     Completed   0          11m
-retention-policy-sample-clickhouse-archiver-full-bac-17907z92h8   0/1     Completed   0          14m
-sample-clickhouse-appscode-cluster-shard-0-0                      1/1     Running     0          16m
-sample-clickhouse-appscode-cluster-shard-0-1                      1/1     Running     0          16m
-sample-clickhouse-appscode-cluster-shard-1-0                      1/1     Running     0          16m
-sample-clickhouse-appscode-cluster-shard-1-1                      1/1     Running     0          16m
-sample-clickhouse-archiver-full-backup-1790745995-9lh4m           0/1     Completed   0          14m
-sample-clickhouse-archiver-full-backup-1790746201-ggjd9           0/1     Completed   0          11m
-sample-clickhouse-keeper-0                                        1/1     Running     0          16m
-sample-clickhouse-keeper-1                                        1/1     Running     0          16m
-sample-clickhouse-keeper-2                                        1/1     Running     0          16m
-sample-clickhouse-sidekick                                        1/1     Running     0          3m37s
-trigger-sample-clickhouse-archiver-full-backup-29845770-ff2nw     0/1     Completed   0          11m
+retention-policy-sample-clickhouse-archiver-full-bac-1795944j9p   0/1     Completed   0          7m15s
+retention-policy-sample-clickhouse-archiver-full-bac-17959zhpwz   0/1     Completed   0          9m49s
+retention-policy-sample-clickhouse-archiver-manifest-179598t2rn   0/1     Completed   0          7m46s
+retention-policy-sample-clickhouse-archiver-manifest-17959qpxws   0/1     Completed   0          10m
+sample-clickhouse-appscode-cluster-shard-0-0                      1/1     Running     0          12m
+sample-clickhouse-appscode-cluster-shard-0-1                      1/1     Running     0          12m
+sample-clickhouse-appscode-cluster-shard-1-0                      1/1     Running     0          12m
+sample-clickhouse-appscode-cluster-shard-1-1                      1/1     Running     0          12m
+sample-clickhouse-archiver-full-backup-1795944415-lq85d           0/1     Completed   0          10m
+sample-clickhouse-archiver-full-backup-1795944600-szbfp           0/1     Completed   0          8m10s
+sample-clickhouse-archiver-manifest-backup-1795944415-v2c9p       0/1     Completed   0          10m
+sample-clickhouse-archiver-manifest-backup-1795944600-mm47q       0/1     Completed   0          8m10s
+sample-clickhouse-keeper-0                                        1/1     Running     0          12m
+sample-clickhouse-keeper-1                                        1/1     Running     0          12m
+sample-clickhouse-keeper-2                                        1/1     Running     0          12m
+sample-clickhouse-sidekick                                        1/1     Running     0          9m18s
+trigger-sample-clickhouse-archiver-full-backup-29932410-4x9r7     0/1     Completed   0          8m11s
+trigger-sample-clickhouse-archiver-manifest-backup-29932414th8l   0/1     Completed   0          8m11s
 ```
 
 Here,
-- Pods `sample-clickhouse-archiver-full-backup-*` performed the full backups.
+- Pods `sample-clickhouse-archiver-full-backup-*` performed the full backups. Each full backup also stores a copy of the manifests in its snapshot.
+- Pods `sample-clickhouse-archiver-manifest-backup-*` performed the manifest backups into the `sample-clickhouse-manifest` repository.
 - Pod `sample-clickhouse-sidekick` performs continuous incremental archiving. It stays in `Running` phase and runs an incremental backup cycle roughly every minute, archiving the changes made since the latest full backup.
 
 Each incremental cycle backs up the metadata and data. You can follow the cycles in the `sidekick` logs,
 
 ```bash
-$ kubectl logs -n demo sample-clickhouse-sidekick --tail=12
-I0930 05:41:08.574880       1 helpers.go:347] Latest successful snapshot:  sample-clickhouse-full-sample-clarchiver-full-backup-1790746201
-I0930 05:41:08.629451       1 output.go:290] Backup started with OperationID=dce60f64-7a38-4f87-9c10-3c01a5b0cd8d InitialStatus=CREATING_BACKUP
-I0930 05:41:18.704574       1 output.go:337] Backup daua1t1t3d5c73dcv5b0-metadata completed successfully!
-I0930 05:41:18.704594       1 archiver.go:225] Metadata incremental backup completed successfully
-I0930 05:41:18.758046       1 output.go:58] Backup started with OperationID=d697a0c8-497f-4a1c-af38-f8ea2d66b34d InitialStatus=CREATING_BACKUP
-I0930 05:41:18.758548       1 output.go:58] Backup started with OperationID=a2bf8757-8080-43be-810d-5db522f00d64 InitialStatus=CREATING_BACKUP
-I0930 05:41:28.815165       1 output.go:105] Backup daua1t1t3d5c73dcv5b0-shard-1 completed successfully!
-I0930 05:41:28.815189       1 archiver.go:274] Data incremental backup completed for shard 1
-I0930 05:41:28.815619       1 output.go:105] Backup daua1t1t3d5c73dcv5b0-shard-0 completed successfully!
-I0930 05:41:28.815643       1 archiver.go:274] Data incremental backup completed for shard 0
-I0930 05:41:28.815656       1 archiver.go:187] Cluster incremental backup completed successfully for all 2 shards
-I0930 05:41:28.838303       1 incremental_backup.go:146] Incremental backup cycle completed in 20.271855756s
+$ kubectl logs -n demo sample-clickhouse-sidekick --tail=15
+I1129 09:31:55.482744       1 helpers.go:347] Latest successful snapshot:  sample-clickhouse-full-sample-clarchiver-full-backup-1795944600
+I1129 09:31:55.538224       1 output.go:290] Backup started with OperationID=2172875e-4a09-47ac-a3aa-5ca6a9dd7ef6 InitialStatus=CREATING_BACKUP
+I1129 09:32:05.588120       1 output.go:337] Backup dc5v22pt3d5c73fq6qng-metadata completed successfully!
+I1129 09:32:05.588148       1 archiver.go:225] Metadata incremental backup completed successfully
+I1129 09:32:05.636514       1 output.go:58] Backup started with OperationID=5feec29b-3dc2-4d10-bbe5-4b106342db0e InitialStatus=CREATING_BACKUP
+I1129 09:32:05.641059       1 output.go:58] Backup started with OperationID=8bac13e1-8227-4549-b19a-38d3eb8d5c8f InitialStatus=CREATING_BACKUP
+I1129 09:32:15.685711       1 output.go:126] Backup dc5v22pt3d5c73fq6qng-shard-1 still in progress...
+I1129 09:32:15.689648       1 output.go:105] Backup dc5v22pt3d5c73fq6qng-shard-0 completed successfully!
+I1129 09:32:15.689663       1 archiver.go:274] Data incremental backup completed for shard 0
+I1129 09:32:25.687365       1 output.go:105] Backup dc5v22pt3d5c73fq6qng-shard-1 completed successfully!
+I1129 09:32:25.687391       1 archiver.go:274] Data incremental backup completed for shard 1
+I1129 09:32:25.687404       1 archiver.go:187] Cluster incremental backup completed successfully for all 2 shards
+I1129 09:32:26.618121       1 helpers.go:715] Wrote success marker at demo/sample-clickhouse/full-backup/repository/v1/full-backup/dump/incremental/1795944600/dc5v22pt3d5c73fq6qng/_SUCCESS
+I1129 09:32:26.622310       1 helpers.go:677] Updated incremental path: base=sample-clickhouse-full-sample-clarchiver-full-backup-1795944600, path=kubestash/clickhouse-pitr/demo/sample-clickhouse/full-backup/repository/v1/full-backup/dump/incremental/1795944600/dc5v22pt3d5c73fq6qng
+I1129 09:32:26.629203       1 incremental_backup.go:146] Incremental backup cycle completed in 31.149157319s
 ```
 
 ### Insert Incremental Data
@@ -489,9 +527,9 @@ $ kubectl exec -it -n demo sample-clickhouse-appscode-cluster-shard-1-0 -- click
 :) exit
 ```
 
-At this point, shard `0` holds ids `1, 2, 5, 6, 9, 10, 11` and shard `1` holds ids `3, 4, 7, 8, 12, 13` (13 rows in total). **This is the state we are going to restore to later.** Wait for the next incremental backup cycle to complete (check the `sidekick` logs as shown above); any time after that cycle and before the next batch is inserted is a valid recovery point for this state. In this run, the third batch was inserted at `05:33:07Z` and was archived by the incremental cycle that started at `05:33:49Z` and completed at `05:34:09Z`.
+At this point, shard `0` holds ids `1, 2, 5, 6, 9, 10, 11` and shard `1` holds ids `3, 4, 7, 8, 12, 13` (13 rows in total). **This is the state we are going to restore to later.** Wait for the next incremental backup cycle to complete (check the `sidekick` logs as shown above); any time after that cycle and before the next batch is inserted is a valid recovery point for this state. In this run, the third batch was inserted at `09:31:34Z` and was archived by the incremental cycle that started at `09:31:55Z` and completed at `09:32:26Z` (the log shown above).
 
-Some time later (the fourth batch was inserted at `05:35:09Z`), we insert two more batches into the *same, still-running* database — these rows must **not** appear in our restore.
+Some time later (the fourth batch was inserted at `09:33:40Z`), we insert two more batches into the *same, still-running* database — these rows must **not** appear in our restore.
 
 Insert the fourth batch,
 
@@ -594,7 +632,7 @@ Note that we are **not** touching or dropping anything in the original `sample-c
 
 Point-In-Time Recovery allows you to restore a `ClickHouse` database to a specific point in time using the continuously archived incremental backups. This is particularly useful in scenarios where you need to recover to a state just before a specific error or unwanted change occurred — without necessarily touching the original database.
 
-We use the recovery timestamp `2026-09-30T05:34:00Z`, which falls **after** the third batch was archived (incremental cycle started at `05:33:49Z`) and **before** the fourth batch was inserted (`05:35:09Z`).
+We use the recovery timestamp `2026-11-29T09:32:40Z`, which falls **after** the third batch was archived (incremental cycle completed at `09:32:26Z`) and **before** the fourth batch was inserted (`09:33:40Z`).
 
 **Create Restored ClickHouse CR:**
 
@@ -613,7 +651,15 @@ spec:
       fullDBRepository:
         name: sample-clickhouse-full
         namespace: demo
-      recoveryTimestamp: "2026-09-30T05:34:00Z"
+      manifestRepository:
+        name: sample-clickhouse-manifest
+        namespace: demo
+      manifestOptions:
+        archiver: true
+        archiverRef:
+          name: restored-clickhouse-archiver
+          namespace: demo
+      recoveryTimestamp: "2026-11-29T09:32:40Z"
   version: 25.7.1
   clusterTopology:
     clickHouseKeeper:
@@ -662,6 +708,8 @@ spec:
 Here,
 - `spec.init.archiver.fullDBRepository` refers to the `Repository` created by the `ClickHouseArchiver` (named `<ClickHouse-name>-full` by convention, i.e. `sample-clickhouse-full`).
 - `spec.init.archiver.recoveryTimestamp` specifies the point in time to recover to. KubeDB will restore the latest full backup taken before this timestamp together with the latest incremental backup taken before it.
+- `spec.init.archiver.manifestRepository` refers to the manifest `Repository` created by the `ClickHouseArchiver` (named `<ClickHouse-name>-manifest` by convention, i.e. `sample-clickhouse-manifest`). KubeDB restores the manifests from the latest manifest snapshot taken at or before `recoveryTimestamp`. If `manifestRepository` is not set, the manifests are restored from the full backup snapshot in `fullDBRepository` instead. `manifestOptions` never changes which repository is used.
+- `spec.init.archiver.manifestOptions` selects which manifests to restore. The auth secret is always restored. `archiver: true` also restores the `ClickHouseArchiver`, and `archiverRef` names the restored copy; it is needed here because `sample-clickhouse-archiver` still exists. Set `initScript: true` to also restore the init script `ConfigMap`.
 - `spec.init.archiver.encryptionSecret` refers to the same encryption secret used by the `ClickHouseArchiver`.
 
 ```bash
@@ -673,19 +721,19 @@ Let's check the pods which are related to the restore,
 
 ```bash
 $ kubectl get pods -n demo | grep restored-clickhouse-pitr
-restored-clickhouse-pitr-appscode-cluster-shard-0-0               1/1     Running     0          110s
-restored-clickhouse-pitr-appscode-cluster-shard-0-1               1/1     Running     0          106s
-restored-clickhouse-pitr-appscode-cluster-shard-1-0               1/1     Running     0          107s
-restored-clickhouse-pitr-appscode-cluster-shard-1-1               1/1     Running     0          102s
-restored-clickhouse-pitr-inc-backup-restorer-2fnpv                0/1     Completed   0          48s
-restored-clickhouse-pitr-keeper-0                                 1/1     Running     0          113s
-restored-clickhouse-pitr-keeper-1                                 1/1     Running     0          107s
-restored-clickhouse-pitr-keeper-2                                 1/1     Running     0          103s
-restored-clickhouse-pitr-manifest-restorer-hc6sp                  0/1     Completed   0          2m6s
+restored-clickhouse-pitr-appscode-cluster-shard-0-0               1/1     Running     0          3m
+restored-clickhouse-pitr-appscode-cluster-shard-0-1               1/1     Running     0          2m55s
+restored-clickhouse-pitr-appscode-cluster-shard-1-0               1/1     Running     0          2m58s
+restored-clickhouse-pitr-appscode-cluster-shard-1-1               1/1     Running     0          2m52s
+restored-clickhouse-pitr-inc-backup-restorer-x8vtj                0/1     Completed   0          116s
+restored-clickhouse-pitr-keeper-0                                 1/1     Running     0          3m3s
+restored-clickhouse-pitr-keeper-1                                 1/1     Running     0          2m58s
+restored-clickhouse-pitr-keeper-2                                 1/1     Running     0          2m54s
+restored-clickhouse-pitr-manifest-restorer-66hzf                  0/1     Completed   0          3m16s
 ```
 
 Here,
-- Pod `restored-clickhouse-pitr-manifest-restorer-*` is responsible for restoring the database manifest.
+- Pod `restored-clickhouse-pitr-manifest-restorer-*` restores the manifests (the auth secret and, because of `manifestOptions`, the archiver) from the `sample-clickhouse-manifest` repository.
 - Pod `restored-clickhouse-pitr-inc-backup-restorer-*` restores the latest full backup taken before `recoveryTimestamp` together with the latest incremental backup taken before `recoveryTimestamp`.
 
 > Note: Restore process works sequentially. Manifest Restore --> Full-backup + Incremental Restore.
@@ -694,21 +742,35 @@ Let's watch the underlying `RestoreSession` objects,
 
 ```bash
 $ kubectl get restoresession -n demo
-NAME                                           REPOSITORY               PHASE       DURATION   AGE
-restored-clickhouse-pitr-inc-backup-restorer   sample-clickhouse-full   Succeeded   23s        49s
-restored-clickhouse-pitr-manifest-restorer     sample-clickhouse-full   Succeeded   2s         2m6s
+NAME                                           REPOSITORY                   PHASE       DURATION   AGE
+restored-clickhouse-pitr-inc-backup-restorer   sample-clickhouse-full       Succeeded   1m55s      117s
+restored-clickhouse-pitr-manifest-restorer     sample-clickhouse-manifest   Succeeded   7s         3m16s
+```
+
+The manifest restorer read from `sample-clickhouse-manifest`. It used the manifest snapshot `sample-clickhouse-manifest-sampliver-manifest-backup-1795944600` (taken at `09:30:00Z`), the latest one before our recovery timestamp `09:32:40Z`,
+
+```bash
+$ kubectl get restoresession -n demo restored-clickhouse-pitr-manifest-restorer -o jsonpath='{.spec.dataSource.snapshot}'
+sample-clickhouse-manifest-sampliver-manifest-backup-1795944600⏎
 ```
 
 You can also see which backups were picked in the logs of the incremental restorer pod,
 
 ```bash
-$ kubectl logs -n demo restored-clickhouse-pitr-inc-backup-restorer-2fnpv | grep -E "Starting restore|Selected Backup|completed successfully"
-I0930 05:40:56.162546       1 pitr_restorer.go:115] Starting restore for snapshot: sample-clickhouse-full-sample-clarchiver-full-backup-1790746201
-I0930 05:40:56.694446       1 helpers.go:495] Selected Backup For Restore: dau9uf9t3d5c73fgt720
-I0930 05:41:16.907283       1 pitr_restorer.go:130] Restore completed successfully for snapshot: sample-clickhouse-full-sample-clarchiver-full-backup-1790746201
+$ kubectl logs -n demo restored-clickhouse-pitr-inc-backup-restorer-x8vtj | grep -E "Starting restore|Selected Backup|completed successfully"
+I1129 09:36:14.395721       1 pitr_restorer.go:115] Starting restore for snapshot: sample-clickhouse-full-sample-clarchiver-full-backup-1795944600
+I1129 09:36:21.549518       1 helpers.go:495] Selected Backup For Restore: dc5v22pt3d5c73fq6qng
+I1129 09:37:11.692486       1 output.go:454] Restore dc5v22pt3d5c73fq6qng-metadata completed successfully!
+I1129 09:37:11.692497       1 wrapper.go:314] Metadata restore completed successfully
+I1129 09:37:11.692538       1 wrapper.go:466] Starting restore for shard 1
+I1129 09:37:11.692578       1 wrapper.go:466] Starting restore for shard 0
+I1129 09:37:31.797657       1 output.go:222] Restore dc5v22pt3d5c73fq6qng-shard-1 completed successfully!
+I1129 09:37:31.802566       1 output.go:222] Restore dc5v22pt3d5c73fq6qng-shard-0 completed successfully!
+I1129 09:37:31.802586       1 wrapper.go:443] Cluster restore completed successfully for all 2 shards
+I1129 09:37:31.802592       1 pitr_restorer.go:130] Restore completed successfully for snapshot: sample-clickhouse-full-sample-clarchiver-full-backup-1795944600
 ```
 
-Here, the full backup `sample-clickhouse-full-sample-clarchiver-full-backup-1790746201` (taken at `05:30:01Z`) was restored together with the incremental backup `dau9uf9t3d5c73fgt720`, which is the incremental backup cycle started at `05:33:49Z` — the last one before our recovery timestamp `05:34:00Z`.
+Here, the full backup `sample-clickhouse-full-sample-clarchiver-full-backup-1795944600` (taken at `09:30:01Z`) was restored together with the incremental backup `dc5v22pt3d5c73fq6qng`. That is the incremental backup cycle started at `09:31:55Z`, the last one before our recovery timestamp `09:32:40Z`.
 
 #### Verify Restored Data:
 
@@ -717,10 +779,10 @@ At first, check if the database has gone into `Ready` state by the following com
 ```bash
 $ kubectl get clickhouse -n demo restored-clickhouse-pitr
 NAME                       VERSION   STATUS   AGE
-restored-clickhouse-pitr   25.7.1    Ready    2m7s
+restored-clickhouse-pitr   25.7.1    Ready    3m16s
 ```
 
-Now, let's exec into the pods to verify the restored data. The **original** `sample-clickhouse` database (which we never touched) still has all 23 rows, while the **restored** `restored-clickhouse-pitr` database — restored to `2026-09-30T05:34:00Z` — should only have the 13 rows that existed at that point in time, on the same shards as before.
+Now, let's exec into the pods to verify the restored data. The **original** `sample-clickhouse` database (which we never touched) still has all 23 rows, while the **restored** `restored-clickhouse-pitr` database — restored to `2026-11-29T09:32:40Z` — should only have the 13 rows that existed at that point in time, on the same shards as before.
 
 Since the manifest restorer also restores the auth secret of the original database, the restored database uses the same credentials as `sample-clickhouse`,
 
@@ -730,6 +792,14 @@ admin⏎
 
 $ kubectl get secret -n demo restored-clickhouse-pitr-auth -o jsonpath='{.data.password}' | base64 -d
 psL)PHO!)ryZEcoX⏎
+```
+
+Since `spec.init.archiver.manifestOptions.archiver` is `true`, the manifest restorer also restored the `ClickHouseArchiver` under the name given in `archiverRef`. It is a copy of `sample-clickhouse-archiver` with the same backup storage, schedules and database selector. The restored database is not archived by it unless you reference it from the database's `spec.archiver.ref`.
+
+```bash
+$ kubectl get clickhousearchiver -n demo restored-clickhouse-archiver
+NAME                           AGE
+restored-clickhouse-archiver   4m22s
 ```
 
 Let's check the data on every replica of each shard,
@@ -848,7 +918,7 @@ ENGINE = Distributed('{cluster}', 'demo_db', 'users', rand())
 :) exit
 ```
 
-As shown above, `restored-clickhouse-pitr` has exactly the 13 rows that existed at `2026-09-30T05:34:00Z` — ids `1, 2, 5, 6, 9, 10, 11` on both replicas of shard `0` and ids `3, 4, 7, 8, 12, 13` on both replicas of shard `1`. The rows of the fourth and fifth batches (ids `14`-`23`), which were inserted after the recovery timestamp, are correctly **not** present, while the original `sample-clickhouse` database still has all 23 rows. This confirms that `spec.init.archiver.recoveryTimestamp` recovers both the schema (`ReplicatedMergeTree` + `Distributed` tables) and the exact per-shard data to the specified historical point, rather than the latest available state.
+As shown above, `restored-clickhouse-pitr` has exactly the 13 rows that existed at `2026-11-29T09:32:40Z` — ids `1, 2, 5, 6, 9, 10, 11` on both replicas of shard `0` and ids `3, 4, 7, 8, 12, 13` on both replicas of shard `1`. The rows of the fourth and fifth batches (ids `14`-`23`), which were inserted after the recovery timestamp, are correctly **not** present, while the original `sample-clickhouse` database still has all 23 rows. This confirms that `spec.init.archiver.recoveryTimestamp` recovers both the schema (`ReplicatedMergeTree` + `Distributed` tables) and the exact per-shard data to the specified historical point, rather than the latest available state.
 
 ### Cleaning up
 
@@ -857,7 +927,7 @@ To cleanup the Kubernetes resources created by this tutorial, run:
 ```bash
 kubectl delete clickhouse -n demo restored-clickhouse-pitr
 kubectl delete clickhouse -n demo sample-clickhouse
-kubectl delete clickhousearchiver -n demo sample-clickhouse-archiver
+kubectl delete clickhousearchiver -n demo restored-clickhouse-archiver sample-clickhouse-archiver
 kubectl delete retentionpolicies.storage.kubestash.com -n demo demo-retention
 kubectl delete backupstorage -n demo s3-storage
 kubectl delete secret -n demo s3-secret encrypt-secret

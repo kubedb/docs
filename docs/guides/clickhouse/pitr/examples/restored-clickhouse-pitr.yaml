@@ -12,7 +12,15 @@ spec:
       fullDBRepository:
         name: sample-clickhouse-full
         namespace: demo
-      recoveryTimestamp: "2026-09-30T05:34:00Z"
+      manifestRepository:
+        name: sample-clickhouse-manifest
+        namespace: demo
+      manifestOptions:
+        archiver: true
+        archiverRef:
+          name: restored-clickhouse-archiver
+          namespace: demo
+      recoveryTimestamp: "2026-11-29T09:32:40Z"
   version: 25.7.1
   clusterTopology:
     clickHouseKeeper:
