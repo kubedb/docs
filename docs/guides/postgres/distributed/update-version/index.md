@@ -81,7 +81,7 @@ Each phase is checkpointed in a condition of the request, named `DCDRMajor*` (fo
 
 > **Warning:** From step 5 until its pods have been re-seeded, **the standby data center runs no Postgres**. Its pods were restarted on the new image and cannot start their old-version data. During that window there is no second copy of the database: if the active data center is lost, nothing can take over. The database reports `protected: false`. Keep the window short: create the accept ConfigMap on the standby spoke as soon as the request asks for it, and make sure the slice bandwidth suffices for a full base backup (see [Set up the spoke clusters](/docs/guides/postgres/distributed/spoke-clusters/index.md)).
 
-Every re-seeded pod keeps its old data directory as a copy until the re-seed has finished, so each data volume, except the primary's, needs free space at least as large as the primary's used space. The request checks this, and the coordinators' support for the upgrade, before anything is paused (condition `DCDRMajorPreflight`), and fails at once otherwise.
+Every re-seeded pod keeps its old data directory as a copy until the re-seed has finished, so each data volume, except the primary's, needs free space at least as large as the primary's databases and WAL (the size of a base backup). The request checks this, and the coordinators' support for the upgrade, before anything is paused (condition `DCDRMajorPreflight`), and fails at once otherwise.
 
 ### Prerequisites
 

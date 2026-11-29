@@ -202,12 +202,90 @@ postgres.kubedb.com/pg-restored created
 
 The restore takes longer than a provisioning, about 10 minutes for a small database in testing: the first pod is restored and replays WAL up to the target, then every other pod is re-seeded from it. Wait for `Ready`, `Steady` and `protected`, as after a provisioning, then check your data on the new database.
 
+## Logical backup
+
+A logical backup (`pg_dumpall`) works as on a single-cluster Postgres, with a KubeStash `BackupConfiguration` and the `logical-backup` task of `postgres-addon` (see [Logical backup with KubeStash](/docs/guides/postgres/backup/kubestash/logical/index.md)). It is independent of the archiver above. On a DC-DR database:
+
+- the backup Job runs on the hub and connects to the Raft leader of the active data center through its slice name;
+- it refuses to dump a server that is not the writable primary, for example a fenced old primary;
+- if the active data center changes while the dump runs, the dump is discarded and the Snapshot fails, so a dump never mixes two primaries.
+
+```yaml
+apiVersion: core.kubestash.com/v1alpha1
+kind: BackupConfiguration
+metadata:
+  name: pg-docs-logical
+  namespace: demo
+spec:
+  target:
+    apiGroup: kubedb.com
+    kind: Postgres
+    namespace: demo
+    name: pg-docs
+  backends:
+  - name: s3-backend
+    storageRef:
+      namespace: demo
+      name: s3-storage
+    retentionPolicy:
+      name: postgres-retention-policy
+      namespace: demo
+  sessions:
+  - name: logical
+    scheduler:
+      schedule: "0 5 * * *"
+      jobTemplate:
+        backoffLimit: 1
+    repositories:
+    - name: pg-docs-logical
+      backend: s3-backend
+      directory: /demo/pg-docs/logical
+      encryptionSecret:
+        name: encrypt-secret
+        namespace: demo
+    addon:
+      name: postgres-addon
+      tasks:
+      - name: logical-backup
+```
+
+```bash
+$ kubectl --kubeconfig $HUB apply -f https://github.com/kubedb/docs/raw/{{< param "info.version" >}}/docs/guides/postgres/distributed/backup/yamls/logical-backup.yaml
+backupconfiguration.core.kubestash.com/pg-docs-logical created
+```
+
+KubeStash takes a first backup right after the BackupConfiguration is created, then follows the schedule:
+
+```bash
+$ kubectl --kubeconfig $HUB -n demo get backupsession | grep pg-docs-logical
+pg-docs-logical-logical-1795934496   BackupConfiguration   pg-docs-logical   Succeeded   27s   2m
+```
+
+To take one at once later, create a Job from its trigger CronJob: `kubectl --kubeconfig $HUB -n demo create job --from=cronjob/trigger-pg-docs-logical-logical pg-docs-logical-now`. A session started while another one runs is `Skipped`.
+
+To restore, create a **new** DC-DR database that waits for the restore (`spec.init.waitForInitialRestore: true`), with its own PlacementPolicy and FailoverGroup, and a `RestoreSession` with the `logical-backup-restore` task. [logical-restore.yaml](https://github.com/kubedb/docs/tree/{{< param "info.version" >}}/docs/guides/postgres/distributed/backup/yamls/logical-restore.yaml) has the complete objects:
+
+```bash
+$ kubectl --kubeconfig $HUB apply -f https://github.com/kubedb/docs/raw/{{< param "info.version" >}}/docs/guides/postgres/distributed/backup/yamls/logical-restore.yaml
+failovergroup.apps.k8s.appscode.com/pg-docs-logical-restored created
+placementpolicy.apps.k8s.appscode.com/pg-docs-logical-restored created
+postgres.kubedb.com/pg-docs-logical-restored created
+restoresession.core.kubestash.com/pg-docs-logical-restore created
+
+$ kubectl --kubeconfig $HUB -n demo get restoresession pg-docs-logical-restore
+NAME                      REPOSITORY        PHASE       DURATION   AGE
+pg-docs-logical-restore   pg-docs-logical   Succeeded   3m22s      3m43s
+```
+
+The dump is restored into the new database's primary; its other pods receive the data through replication. Wait for `Ready`, `Steady` and `protected`, as after a provisioning.
+
 ## Limitations
 
 - **Set the archiver at creation.** An archiver added to a running database archives nothing until the pods are restarted (`WALArchiving` shows `WaitingForFirstPush` meanwhile). Apply a `Restart` PostgresOpsRequest after you add it.
 - **A target after the archived WAL is not an error.** A `recoveryTimestamp` later than the last archived WAL restores to the latest archived point, without any error. With no archived WAL at all, you get the full backup only. Check the Snapshot's PITR range (above) before you choose the target time, and check the restored data.
 - **Raised server limits.** If, between the full backup and the target time, the source database raised `max_connections`, `max_worker_processes`, `max_wal_senders`, `max_prepared_transactions` or `max_locks_per_transaction`, the restored database must have the same or higher values in its `spec.configuration`. Otherwise recovery pauses when it reaches that change, and the restore does not finish.
 - **Restoring again under the same name.** After you delete a restored database to restore it again under the same name, delete its old auth Secret (`<db>-auth`) first. The manifest restore created that Secret, and it is not deleted with the database.
+- **Inline-only custom configuration.** On KubeDB releases whose `kubedb-manifest-plugin` predates the fix for inline configuration, a database whose `spec.configuration` has only `inline` settings fails its manifest backup, and its Snapshots are then `Failed` and cannot be restored. Check that your release includes the fix before you rely on backups of such a database.
 - **WAL archive gaps.** A WAL file missing from the storage stops the PITR range from advancing until the gap is closed or accepted; see [Accept a WAL archive gap](/docs/guides/postgres/distributed/wal-archive-gap/index.md).
 
 ## Next Steps

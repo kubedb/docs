@@ -58,7 +58,7 @@ For each listed data center whose live count differs, KubeDB:
 - adds or removes **one node at a time** against that data center's own Raft group, so the data center never loses its Raft quorum;
 - when the node to remove is the data center's Raft leader, transfers leadership to another node first;
 - keeps the per-DC voter count odd: a data center with an odd node count has its arbiter removed, one with an even count gets an arbiter `<db>-<dc>-arbiter`;
-- renumbers the `replicaIndices` of the PlacementPolicy so that the declared topology matches, and updates `spec.replicas` to the new total.
+- renumbers the `replicaIndices` of the PlacementPolicy so that the declared topology matches, and updates `spec.replicas` to the new total. The indices of a data center listed after the scaled one shift too (scaling `spoke-1` from 2 to 3 nodes turns `spoke-2` from `[2,3]` into `[3,4]`); pod names are per data center and do not change.
 
 Scaling one data center never touches the other data center's Raft group or the cross-DC writability decision.
 
