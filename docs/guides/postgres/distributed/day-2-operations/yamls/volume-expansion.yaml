@@ -1,0 +1,14 @@
+apiVersion: ops.kubedb.com/v1alpha1
+kind: PostgresOpsRequest
+metadata:
+  name: pg-docs-volume-expansion
+  namespace: demo
+spec:
+  type: VolumeExpansion
+  databaseRef:
+    name: pg-docs
+  timeout: 30m
+  apply: IfReady
+  volumeExpansion:
+    mode: Online
+    postgres: 3Gi

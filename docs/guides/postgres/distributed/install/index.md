@@ -137,7 +137,7 @@ $ kubectl --kubeconfig $HUB -n kubedb get sts kubedb-kubedb-provisioner \
 $ kubectl --kubeconfig $HUB -n kubedb logs kubedb-kubedb-provisioner-0 -c operator | grep 'DC-DR orchestrator started'
 ```
 
-The last command must print one line, with `localDC="hub"`.
+The last command must print one line, with `localDC="hub"`. Run it soon after the provisioner starts: the line is logged once at startup, and on a provisioner that has run for a long time it may have rotated out of the log.
 
 > **Troubleshooting:** If the provisioner exits with `unknown flag: --dc-dr-enabled`, the node runs a cached provisioner image without the DC-DR orchestrator. Remove the cached image on that node (`sudo crictl rmi ghcr.io/kubedb/kubedb-provisioner:<tag>`, with the tag the pod uses), then delete the pod `kubedb/kubedb-kubedb-provisioner-0` so that the image is pulled again.
 

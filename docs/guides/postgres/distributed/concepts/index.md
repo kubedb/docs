@@ -18,16 +18,18 @@ KubeDB can run one PostgreSQL database across two data centers (DCs) and move it
 
 This page explains how DC-DR is built, what each component does, how split-brain is prevented, what to expect for data loss (RPO) and recovery time (RTO), and the current limitations. The other pages in this section walk through a complete installation:
 
-1. [Concepts](/docs/guides/postgres/distributed/concepts/index.md) (this page)
-2. [Build the stretched hub](/docs/guides/postgres/distributed/stretched-hub/index.md)
-3. [Set up the spoke clusters](/docs/guides/postgres/distributed/spoke-clusters/index.md)
-4. [Install KubeDB and dr-controlplane](/docs/guides/postgres/distributed/install/index.md)
-5. [Provision a DC-DR Postgres](/docs/guides/postgres/distributed/provision/index.md)
-6. [Switchover and failover](/docs/guides/postgres/distributed/switchover-failover/index.md)
-7. [Horizontal scaling](/docs/guides/postgres/distributed/scaling/index.md)
-8. [Update version](/docs/guides/postgres/distributed/update-version/index.md)
-9. [Backup, archiving and PITR](/docs/guides/postgres/distributed/backup/index.md)
-10. [Teardown](/docs/guides/postgres/distributed/teardown/index.md)
+1. [Overview](/docs/guides/postgres/distributed/overview/index.md)
+2. [Concepts](/docs/guides/postgres/distributed/concepts/index.md) (this page)
+3. [Build the stretched hub](/docs/guides/postgres/distributed/stretched-hub/index.md)
+4. [Set up the spoke clusters](/docs/guides/postgres/distributed/spoke-clusters/index.md)
+5. [Install KubeDB and dr-controlplane](/docs/guides/postgres/distributed/install/index.md)
+6. [Provision a DC-DR Postgres](/docs/guides/postgres/distributed/provision/index.md)
+7. [Switchover and failover](/docs/guides/postgres/distributed/switchover-failover/index.md)
+8. [Day-2 operations](/docs/guides/postgres/distributed/day-2-operations/index.md)
+9. [Horizontal scaling](/docs/guides/postgres/distributed/scaling/index.md)
+10. [Update version](/docs/guides/postgres/distributed/update-version/index.md)
+11. [Backup, archiving and PITR](/docs/guides/postgres/distributed/backup/index.md)
+12. [Teardown](/docs/guides/postgres/distributed/teardown/index.md)
 
 A distributed Postgres can also run without DC-DR, as one Raft group spread across clusters with no data center failover. See [Distributed Postgres without DC-DR](/docs/guides/postgres/distributed/plain/index.md).
 
@@ -173,9 +175,9 @@ The Postgres object reports the DC-DR state in `status.disasterRecovery`:
 ## Limitations
 
 - **Two data-bearing data centers.** This guide covers `failoverPolicy.mode: TwoDC`: exactly two Member data centers and one Arbiter.
-- **Day-2 operations.** These PostgresOpsRequest types work on a DC-DR database:
+- **Day-2 operations.** These PostgresOpsRequest types work on a DC-DR database; [Day-2 operations](/docs/guides/postgres/distributed/day-2-operations/index.md) shows each one:
   - `Restart`;
-  - `Reconfigure` (`applyConfig`, `configSecret`, `removeCustomConfig`);
+  - `Reconfigure` (`applyConfig`, `configSecret`, `removeCustomConfig`). Lowering `max_connections`, `max_worker_processes`, `max_wal_senders`, `max_prepared_transactions` or `max_locks_per_transaction` restarts the active primary first. Lowering one of them while raising another, or while changing which configuration files are mounted, is refused;
   - `RotateAuth`, with a generated or a user-provided auth Secret;
   - `ReconfigureTLS`;
   - `VerticalScaling`, in mode `Restart` only: `mode: InPlace` is refused, and so is `verticalScaling.arbiter` on a database that has no per data center arbiter;
@@ -183,12 +185,14 @@ The Postgres object reports the DC-DR state in `status.disasterRecovery`:
   - `UpdateVersion`, minor and major; a major update needs manual steps, see [Update version](/docs/guides/postgres/distributed/update-version/index.md);
   - `HorizontalScaling`, per data center only, see [Horizontal scaling](/docs/guides/postgres/distributed/scaling/index.md).
 
+  `StorageMigration` is refused. `RotateAuth` and `ReconfigureTLS` restart every pod, the arbiters included, without a hand-over of the primary, so writes pause while the primary restarts.
+
   A refused request fails at once with the condition `DCDRRequestRefused`, before anything is paused. Read replicas are not supported on a DC-DR database. Run one request at a time, and only when the database is `Ready`, `Steady` and `protected`. A request that restarts pods steps aside (fails) when a failover, failback or planned switchover to another data center starts; apply it again once the database is `Steady`.
 - **Hub components are single-replica.** Restarting any of them does not move the primary or lose writes, but the loss of a hub VM that runs them was not tested.
 - **OCM uses one hub API address.** The klusterlets register against a single hub API server URL. Use a VIP, a load balancer or a DNS name for production so that the loss of one hub node does not cut the klusterlets off.
 - **Switchover target.** A switchover to a data center that is not a streaming Member (for example the Arbiter) never starts: the database stays `Steady`, the orchestrator logs that the target has no lag report and retries, and the `switchover-to` annotation stays until you remove it.
 - **Leftover group Leases.** When you delete the last database of a failover group, its `primary-dc-<group>` Lease and marker ConfigMaps stay behind. See [Teardown](/docs/guides/postgres/distributed/teardown/index.md).
-- **Backup.** Full backups, WAL archiving and PITR work with KubeStash, with limitations; see [Backup, archiving and PITR](/docs/guides/postgres/distributed/backup/index.md).
+- **Backup.** Full backups, WAL archiving, PITR and logical backups work with KubeStash, with limitations; see [Backup, archiving and PITR](/docs/guides/postgres/distributed/backup/index.md).
 - **Monitoring.** `spec.monitor` works as on a single-cluster Postgres. KubeDB builds the stats Service on the hub from the per-pod Services exported on the slice (`<db>-<dc>-<ordinal>`).
 
 ## Next Steps

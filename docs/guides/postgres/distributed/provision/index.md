@@ -168,7 +168,7 @@ postgres.kubedb.com/pg-docs created
 
 ## Step 3: Wait for Ready, Steady and protected
 
-Provisioning takes several minutes: KubeDB creates the per data center PetSets on the hub, the PetSet controller delivers the pods to the spokes, the first data center bootstraps a primary, and the other data center clones it and starts streaming across the slice. Expect about 7 to 15 minutes.
+Provisioning takes several minutes: KubeDB creates the per data center PetSets on the hub, the PetSet controller delivers the pods to the spokes, the first data center bootstraps a primary, and the other data center clones it and starts streaming across the slice. Expect about 5 to 15 minutes.
 
 ```bash
 $ kubectl --kubeconfig $HUB -n demo get pg pg-docs -w
@@ -239,11 +239,11 @@ On the hub, KubeDB created one PetSet per data center (`pg-docs-<dc>`), one Plac
 
 ```bash
 $ kubectl --kubeconfig $HUB -n demo get petset
-NAME                      DESIRED   READY   AGE
-pg-docs-spoke-1           2         2       8m40s
-pg-docs-spoke-1-arbiter   1         1       5m52s
-pg-docs-spoke-2           2         2       11m
-pg-docs-spoke-2-arbiter   1         1       8m39s
+NAME                      AGE
+pg-docs-spoke-1           5m10s
+pg-docs-spoke-1-arbiter   113s
+pg-docs-spoke-2           5m7s
+pg-docs-spoke-2-arbiter   2m57s
 
 $ kubectl --kubeconfig $HUB get placementpolicy
 NAME              AGE
@@ -323,7 +323,7 @@ The client Service `pg-docs` and the per-pod Services are exported on the slice:
 ```bash
 $ kubectl --kubeconfig $S2 -n demo get serviceexport
 NAME                SLICE        INGRESS   SERVICEPORT(S)   PORT(S)             ENDPOINTS   STATUS   ALIAS
-pg-docs             demo-slice                              5432/TCP,2379/TCP   1           READY    ["pg-docs.demo.svc.cluster.local","pg-docs.demo.svc.slice.local"]
+pg-docs             demo-slice                              5432/TCP,2379/TCP,2384/TCP   1           READY    ["pg-docs.demo.svc.cluster.local","pg-docs.demo.svc.slice.local"]
 pg-docs-spoke-1-0   demo-slice                              5432/TCP                        READY    ["pg-docs-spoke-1-0.pg-docs-pods-spoke-1.demo.svc.cluster.local","pg-docs-spoke-1-0.pg-docs-pods-spoke-1.demo.svc.slice.local"]
 pg-docs-spoke-1-1   demo-slice                              5432/TCP                        READY    ["pg-docs-spoke-1-1.pg-docs-pods-spoke-1.demo.svc.cluster.local","pg-docs-spoke-1-1.pg-docs-pods-spoke-1.demo.svc.slice.local"]
 pg-docs-spoke-2-0   demo-slice                              5432/TCP            1           READY    ["pg-docs-spoke-2-0.pg-docs-pods-spoke-2.demo.svc.cluster.local","pg-docs-spoke-2-0.pg-docs-pods-spoke-2.demo.svc.slice.local"]
@@ -333,7 +333,15 @@ pg-docs-standby     demo-slice                              5432/TCP            
 
 ## Step 5: Write data and see it in the other data center
 
-Open a session on the primary. It runs in `spoke-2`, so use that cluster's kubeconfig:
+Find the primary. It runs in the active data center, `spoke-2` here; the pod that carries `kubedb.com/role=primary` is the one to write to:
+
+```bash
+$ kubectl --kubeconfig $S2 -n demo get pods -l app.kubernetes.io/instance=pg-docs,kubedb.com/role=primary
+NAME                READY   STATUS    RESTARTS   AGE
+pg-docs-spoke-2-1   3/3     Running   0          10m
+```
+
+Open a session on it. Use the kubeconfig of the active data center and the pod name you just found:
 
 ```bash
 $ kubectl --kubeconfig $S2 -n demo exec -it pg-docs-spoke-2-1 -c postgres -- psql -U postgres
