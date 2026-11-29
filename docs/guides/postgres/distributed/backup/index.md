@@ -110,6 +110,29 @@ spec:
 
 Postgres reads its `archive_command` when it starts. If you add the archiver to a database that is already running, the archiver Sidekick runs, but Postgres archives nothing until its pods are restarted: apply a `Restart` PostgresOpsRequest afterwards.
 
+## Take a full backup now
+
+KubeDB creates the KubeStash `BackupConfiguration` `<db>-archiver` for the database, and takes the first full backup and manifest backup as soon as the database is ready:
+
+```bash
+$ kubectl --kubeconfig $HUB -n demo get backupsession | grep pg-docs
+pg-docs-archiver-full-backup-1795933020       BackupConfiguration   pg-docs-archiver   Succeeded   1m31s      8m
+pg-docs-archiver-manifest-backup-1795933020   BackupConfiguration   pg-docs-archiver   Succeeded   10s        8m
+```
+
+After that, the full backup runs on the archiver's schedule. To take one at once, create a Job from the trigger CronJob of the full backup session:
+
+```bash
+$ kubectl --kubeconfig $HUB -n demo create job --from=cronjob/trigger-pg-docs-archiver-full-backup pg-docs-full-now
+job.batch/pg-docs-full-now created
+
+$ kubectl --kubeconfig $HUB -n demo get backupsession | grep pg-docs-archiver-full
+pg-docs-archiver-full-backup-1795933020       BackupConfiguration   pg-docs-archiver   Succeeded   1m31s      10m
+pg-docs-archiver-full-backup-1795933449       BackupConfiguration   pg-docs-archiver   Succeeded   1m17s      86s
+```
+
+The physical backup Job runs on the spoke of the active data center, as described above.
+
 ## Check that WAL is archived
 
 KubeDB reports the archiver's state in the `WALArchiving` condition of the Postgres:
@@ -177,7 +200,7 @@ placementpolicy.apps.k8s.appscode.com/pg-restored created
 postgres.kubedb.com/pg-restored created
 ```
 
-The restore takes longer than a provisioning: the first pod is restored and replays WAL up to the target, then every other pod is re-seeded from it. Wait for `Ready`, `Steady` and `protected`, as after a provisioning.
+The restore takes longer than a provisioning, about 10 minutes for a small database in testing: the first pod is restored and replays WAL up to the target, then every other pod is re-seeded from it. Wait for `Ready`, `Steady` and `protected`, as after a provisioning, then check your data on the new database.
 
 ## Limitations
 

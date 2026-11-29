@@ -59,6 +59,8 @@ failovergroup.apps.k8s.appscode.com "pg-docs" deleted
 
 The per data center PlacementPolicies (`pg-docs-spoke-1`, `pg-docs-spoke-2`) are removed with the database. With `WipeOut`, the pods, PVCs and volumes on both spokes are gone within about a minute.
 
+> **Note:** A database that was restored from a backup (see [Backup, archiving and PITR](/docs/guides/postgres/distributed/backup/index.md#restore-to-a-point-in-time)) keeps its auth Secret `<db>-auth` on the hub even with `WipeOut`: the restore created it, and it does not belong to the database. Delete it yourself: `kubectl --kubeconfig $HUB -n demo delete secret <db>-auth`.
+
 ### After `Halt` or `Delete`
 
 The kept data and Secrets stay on the spokes through ManifestWorks that remain on the hub, in each data center's cluster namespace:
