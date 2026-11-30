@@ -142,7 +142,7 @@ A switchover waits until the target has caught up. If the target cannot catch up
 $ kubectl --kubeconfig $HUB -n demo annotate pg pg-docs dr.kubedb.com/switchover-abort=true --overwrite
 ```
 
-Presence of the annotation aborts, whatever its value. Do not just remove `switchover-to`. The orchestrator lifts the quiesce, writes resume on the original data center, the Lease does not move, and all switchover annotations are removed. In an example with the target's replay paused, the switchover held at the catch-up gate with the active data center write-locked, and the abort restored writes 6 s later, with no acknowledged write lost:
+Any non-empty value aborts; an empty value does not. Do not just remove `switchover-to`. The orchestrator lifts the quiesce, writes resume on the original data center, the Lease does not move, and all switchover annotations are removed. In an example with the target's replay paused, the switchover held at the catch-up gate with the active data center write-locked, and the abort restored writes 6 s later, with no acknowledged write lost:
 
 ```
 05:07:48 request switchover-to=spoke-2
@@ -161,7 +161,7 @@ All are annotations on the Postgres object:
 | Annotation | Meaning | Default |
 |---|---|---|
 | `dr.kubedb.com/switchover-to` | Target data center; setting it starts the switchover | - |
-| `dr.kubedb.com/switchover-abort` | Presence aborts the switchover | - |
+| `dr.kubedb.com/switchover-abort` | Any non-empty value aborts the switchover | - |
 | `dr.kubedb.com/switchover-timeout` | Auto-abort deadline after the quiesce | `10m` |
 | `dr.kubedb.com/switchover-zero-rpo-lag-bytes` | Remaining lag allowed at the handoff; `0` demands an exact catch-up | `8192` |
 | `dr.kubedb.com/switchover-max-lag-bytes` | Lag within which a standby data center counts as protected | the RPO budget if set, else 16 MiB |

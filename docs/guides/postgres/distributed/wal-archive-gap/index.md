@@ -18,12 +18,18 @@ With continuous archiving (`spec.archiver`), the WAL archiver of a DC-DR Postgre
 
 Sometimes a WAL file goes missing from the backup storage, and no pod still has a copy. This can happen after repeated failovers in a short time. The archiver then holds its archive position at the gap, so the PITR range in the incremental Snapshot stops advancing. It keeps retrying.
 
+The examples use `pg-docs` with an archiver, as set up in [Backup, archiving and PITR](/docs/guides/postgres/distributed/backup/index.md), and the hub kubeconfig from the earlier pages:
+
+```bash
+export HUB=~/dcdr/hub.kubeconfig
+```
+
 ## How the gap is reported
 
 If the same gap stays open for about 10 minutes, KubeDB sets the `WALArchiveGap` condition on the Postgres:
 
 ```bash
-$ kubectl get postgres -n demo pg-dr -o jsonpath='{.status.conditions[?(@.type=="WALArchiveGap")]}' | jq
+$ kubectl --kubeconfig $HUB get postgres -n demo pg-docs -o jsonpath='{.status.conditions[?(@.type=="WALArchiveGap")]}' | jq
 {
   "type": "WALArchiveGap",
   "status": "True",
@@ -42,7 +48,7 @@ Accept the gap only when the missing files cannot be recovered. After that, **PI
 Annotate the Postgres with the **first** missing file from the condition message:
 
 ```bash
-$ kubectl annotate postgres -n demo pg-dr archiver.kubedb.com/accept-wal-gap=000000340000000000000028
+$ kubectl --kubeconfig $HUB annotate postgres -n demo pg-docs archiver.kubedb.com/accept-wal-gap=000000340000000000000028
 ```
 
 KubeDB checks the annotation against the reported gap:

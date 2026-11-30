@@ -226,7 +226,7 @@ sudo systemctl enable etcd
 
 The etcd members protect the three-site quorum with two Raft mechanisms, Pre-Vote and CheckQuorum:
 
-- **Pre-Vote** (`--pre-vote=true`). Before a member disrupts the cluster with a real election, it runs a Pre-Vote phase: it asks the other members whether they would vote for it, without raising the Raft term. A member that still sees the leader refuses. So a member returning from a partition, for example the member of an isolated site, cannot depose a healthy leader when it reconnects. Pre-Vote has been the default since etcd 3.4. The unit sets it explicitly so it cannot be turned off by accident.
+- **Pre-Vote** (`--pre-vote=true`). Before a member disrupts the cluster with a real election, it runs a Pre-Vote phase: it asks the other members whether they would vote for it, without raising the Raft term. A member that still sees the leader refuses. So a member returning from a partition, for example the member of an isolated site, cannot depose a healthy leader when it reconnects. etcd 3.4 added the flag with Pre-Vote off by default; it has been on by default since etcd 3.5. The unit sets it explicitly so it cannot be turned off by accident.
 - **CheckQuorum** (always on in the etcd server; there is no flag). A leader that cannot hear from a majority of members within an election timeout steps down, so a leader stranded on the minority side of a partition stops acting as leader. While a member has heard from the leader within the election timeout, its leader lease is still valid, and it ignores vote and pre-vote requests.
 
 Together they keep the etcd quorum, and with it the failover Leases stored in it, stable through partitions.

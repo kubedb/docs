@@ -88,7 +88,7 @@ spec:
 - `distributionRules[].clusterName` is the OCM ManagedCluster name, which is the data center name.
 - `replicaIndices` lists the global pod ordinals that run in that data center. Together they must cover `0` to `spec.replicas - 1` of the Postgres.
 - `role: Member` marks a data-bearing data center that can become primary. `role: Arbiter` marks a data center that holds no data (empty `replicaIndices`) and only breaks ties.
-- `failoverPolicy.mode: TwoDC` requires exactly two Members and at least one Arbiter or Witness; the PlacementPolicy is rejected otherwise.
+- `failoverPolicy.mode: TwoDC` requires exactly two Members and at least one Arbiter or Witness. This is not checked when you create the PlacementPolicy, only when KubeDB creates the database's per data center PetSets, so a policy that breaks it is accepted and shows up later as a database that does not get provisioned. Check the rules before you apply it.
 - `failoverPolicy.failoverGroupRef.name` selects the Lease `primary-dc-pg-docs`. Without it, the database follows the shared Lease `primary-dc`.
 - `slice` names the KubeSlice project namespace and slice.
 
@@ -157,7 +157,7 @@ spec:
 
 - `spec.distributed: true` with a PlacementPolicy that has a `failoverPolicy` makes this a DC-DR database: KubeDB sets the annotation `dr.kubedb.com/enabled: "true"` by itself, so setting it here is optional and only makes the intent explicit. Leaving the annotation out does **not** give you a plain distributed database; for that, use a PlacementPolicy without `failoverPolicy`, as described in [Distributed Postgres without DC-DR](/docs/guides/postgres/distributed/plain/index.md).
 - `spec.replicas` is the total over all data centers (2 + 2).
-- `spec.replication` keeps enough WAL (`walKeepSize` and `maxSlotWALKeepSize`, in MB) for a lagging standby, in the same or the other data center, to catch up after an outage instead of needing a full re-seed. On a DC-DR database, KubeDB sets `walLimitPolicy: WALKeepSize` and, when they are unset, both sizes to `8192`; the values here are those defaults. Size them for the longest outage you want to absorb at your write rate, and do not set them lower than the defaults without a reason: a smaller `walKeepSize` makes standbys re-seed sooner.
+- `spec.replication` keeps enough WAL (`walKeepSize` and `maxSlotWALKeepSize`, in MB) for a lagging standby, in the same or the other data center, to catch up after an outage instead of needing a full re-seed. On a DC-DR database, KubeDB sets `walLimitPolicy: WALKeepSize`. When you leave the sizes out, `walKeepSize` defaults to `1536`, as on any Postgres, and `maxSlotWALKeepSize` to `8192`. This sample sets `walKeepSize` to `8192` as well, so that a standby can stay behind longer before it needs a re-seed. Size them for the longest outage you want to absorb at your write rate: a smaller `walKeepSize` makes standbys re-seed sooner.
 - `spec.arbiter` sizes the arbiter pod that a data center with an even node count gets. The arbiter keeps a small Raft volume, so give it a `storage` request.
 - `spec.podTemplate.spec.podPlacementPolicy` names the PlacementPolicy from Step 1.
 

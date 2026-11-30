@@ -22,7 +22,7 @@ The PostgresOpsRequests you use on a single-cluster Postgres work on a DC-DR Pos
 
 - Provision `pg-docs` as in [Provision a DC-DR Postgres](/docs/guides/postgres/distributed/provision/index.md).
 - Run one request at a time, and only when the database is `Ready`, `Steady` and `protected` (see [Check before you start](/docs/guides/postgres/distributed/switchover-failover/index.md#check-before-you-start)).
-- Set `spec.timeout` on every request. A step that runs past it fails the request, and the database and its backups are resumed.
+- Set `spec.timeout` on every request. A step that runs past it fails the request, and the database and its backups are resumed. A major `UpdateVersion` is the exception: it never fails on `spec.timeout`, it keeps waiting (see [Update version](/docs/guides/postgres/distributed/update-version/index.md#step-3-allow-the-re-seeds-on-each-spoke)).
 
 ```bash
 export HUB=~/dcdr/hub.kubeconfig S1=~/dcdr/spoke-1.kubeconfig S2=~/dcdr/spoke-2.kubeconfig
