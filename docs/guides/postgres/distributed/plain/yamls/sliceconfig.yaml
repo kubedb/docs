@@ -2,7 +2,7 @@ apiVersion: controller.kubeslice.io/v1alpha1
 kind: SliceConfig
 metadata:
   name: demo-slice
-  namespace: kubeslice-demo-distributed-mariadb
+  namespace: kubeslice-demo-distributed-postgres
 spec:
   sliceSubnet: 10.1.0.0/16
   maxClusters: 16       #Ex: 5. By default, the maxClusters value is set to 16

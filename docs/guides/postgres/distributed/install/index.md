@@ -96,7 +96,7 @@ done
 
 ## Step 2: Apply the PetSet v0.2.0 CRDs
 
-The KubeDB chart runs the PetSet controller `v0.2.0`, but the PetSet chart it bundles (`v2026.9.18`) can install an older PlacementPolicy CRD (without `failoverPolicy.failoverGroupRef`) and no FailoverGroup CRD. Apply the PetSet `v0.2.0` CRDs over them. Helm never updates CRDs on upgrade, so also run this once on an existing KubeDB installation that you enable DC-DR on:
+The KubeDB chart runs the PetSet controller `v0.2.0`, and a fresh install of its PetSet chart (`v2026.9.18`) already brings the PetSet, PlacementPolicy and FailoverGroup CRDs that DC-DR needs. Helm never updates CRDs on upgrade, though, so a KubeDB installation that predates them keeps an older PlacementPolicy CRD (without `failoverPolicy.failoverGroupRef`) and no FailoverGroup CRD. Apply the PetSet `v0.2.0` CRDs; on a fresh install this changes nothing, and on an existing installation that you enable DC-DR on it is required:
 
 ```bash
 $ kubectl --kubeconfig $HUB apply --server-side --force-conflicts \
