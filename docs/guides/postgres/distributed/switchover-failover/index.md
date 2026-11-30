@@ -275,8 +275,8 @@ There were never two writable primaries. A writer in `spoke-2` lost none of its 
 spec:
   replication:
     walLimitPolicy: WALKeepSize
-    walKeepSize: 8192
-    maxSlotWALKeepSize: 8192
+    walKeepSize: 1024
+    maxSlotWALKeepSize: 5120
     bestEffortCrossDCLagBytesForFailover: 1048576
 ```
 

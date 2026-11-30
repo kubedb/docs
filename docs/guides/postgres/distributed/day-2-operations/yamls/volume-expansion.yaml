@@ -11,4 +11,4 @@ spec:
   apply: IfReady
   volumeExpansion:
     mode: Online
-    postgres: 3Gi
+    postgres: 25Gi

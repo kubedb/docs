@@ -382,7 +382,7 @@ longhorn          true
 longhorn-static   true
 ```
 
-`pg-docs` uses the default `local-path` class, which cannot expand. The outputs below come from a DC-DR database on `longhorn`, shown with the names of `pg-docs`:
+`pg-docs` uses the default `local-path` class, which cannot expand. The outputs below come from a DC-DR database on `longhorn` with a 2 GiB volume that was grown to 3 GiB, shown with the names of `pg-docs`. For `pg-docs`, request more than its 20 GiB, as the YAML does:
 
 ```yaml
 apiVersion: ops.kubedb.com/v1alpha1
@@ -398,7 +398,7 @@ spec:
   apply: IfReady
   volumeExpansion:
     mode: Online
-    postgres: 3Gi
+    postgres: 25Gi
 ```
 
 ```bash

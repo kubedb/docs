@@ -44,7 +44,11 @@ spec:
     - ReadWriteOnce
     resources:
       requests:
-        storage: 2Gi
+        storage: 20Gi
+  replication:
+    walLimitPolicy: WALKeepSize
+    walKeepSize: 1024
+    maxSlotWALKeepSize: 5120
   arbiter:
     resources:
       requests:
