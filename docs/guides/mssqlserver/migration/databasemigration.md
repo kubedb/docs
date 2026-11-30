@@ -323,7 +323,22 @@ $ kubectl get cm -n demo mssqlserver-precheck-precheck-report -o jsonpath='{.dat
 }
 ```
 
-If the check **fails**, the `PHASE` stays `Pending` while the pre-check job is retried, and the migrator pods end up in `Error`. Always read the report to see why. For example, a table `LegacyNoPK` without a primary key, and a selection that leaves out the parent tables of `OrderItems`, give:
+If the source is not compatible, the `PHASE` becomes `Failed` as soon as the pre-check finds the problem, and the pre-check job is suspended so that it does not retry:
+
+```bash
+$ kubectl get mssqlservermigrations -n demo mssqlserver-precheck
+NAME                   PHASE    STAGE   LAG   PROGRESS   AGE
+mssqlserver-precheck   Failed                            10s
+```
+
+The `MigrationFailed` condition tells you how many problems were found and where to read them:
+
+```bash
+$ kubectl get mssqlservermigrations -n demo mssqlserver-precheck -o jsonpath='{.status.conditions[?(@.type=="MigrationFailed")].message}'
+MSSQL precheck found 2 issue(s) in 2 table(s) that are not compatible with CDC migration; see ConfigMap demo/mssqlserver-precheck-precheck-report
+```
+
+Read the report to see which tables are affected and why. For example, a table `LegacyNoPK` without a primary key, and a selection that leaves out the parent tables of `OrderItems`, give:
 
 ```json
 {
@@ -359,6 +374,8 @@ If the check **fails**, the `PHASE` stays `Pending` while the pre-check job is r
 ```
 
 To fix the issues, add a primary key to the table, or leave the table out with `excludeTable` (see [Select Specific Tables](#select-specific-tables)), or add the missing parent tables to the selection.
+
+If the pre-check cannot finish at all, for example because the source is not reachable, the report has `"Code": "MSSQL_PRECHECK_ERROR"` and an `Error` field with the reason. Such an error can be temporary, so the `PHASE` stays `Pending` while the job is retried, and becomes `Failed` once the retries are used up.
 
 Once the pre-check passes, delete it and apply the real migration (the next section):
 
