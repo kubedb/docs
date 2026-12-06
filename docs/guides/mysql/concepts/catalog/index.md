@@ -65,8 +65,17 @@ spec:
       restoreTask:
         name: mysql-restore-8.0.21
   updateConstraints:
+    allowlist:
+      groupReplication:
+      - '>= 9.7.1'
+      innoDBCluster:
+      - '>= 9.7.1'
+      standalone:
+      - '>= 9.7.1'
     denylist:
       groupReplication:
+      - < 9.7.1
+      innoDBCluster:
       - < 9.7.1
       standalone:
       - < 9.7.1
@@ -117,12 +126,16 @@ The default value of this field is `false`. If `spec.deprecated` is set `true`, 
 
 `spec.updateConstraints` specifies a specific database version update constraints in a mathematical expression that describes whether it is possible or not to update from the current version to any other valid version. This field consists of the following sub-fields:
 
-- `denylist` specifies that it is not possible to update from the current version to any other version. This field has two sub-fields:
-  - `groupReplication` : Suppose you have an expression like, `< 8.0.21` under `groupReplication`, it indicates that it's not possible to update from the current version to any other lower version `8.0.21` for group replication.
+- `denylist` specifies that it is not possible to update from the current version to any other version. This field has three sub-fields:
+  - `groupReplication` : Suppose you have an expression like, `< 8.0.21` under `groupReplication`, it indicates that it's not possible to update from the current version to any other lower version `8.0.21` for group replication. It is also used for SemiSync and RemoteReplica.
+  - `innoDBCluster` : Suppose you have an expression like, `< 8.0.21` under `innoDBCluster`, it indicates that it's not possible to update from the current version to any other lower version `8.0.21` for InnoDB Cluster.
   - `standalone`: Suppose you have an expression like, `< 8.0.21` under `standalone`, it indicates that it's not possible to update from the current version to any other lower version `8.0.21` for standalone.
-- `allowlist` specifies that it is possible to update from the current version to any other version. This field has two sub-fields:
-  - `groupReplication` : Suppose you have an expression like, `8.0.3`, it indicates that it's possible to update from the current version to `8.0.3` for group replication.
+- `allowlist` specifies that it is possible to update from the current version to any other version. This field has three sub-fields:
+  - `groupReplication` : Suppose you have an expression like, `8.0.3`, it indicates that it's possible to update from the current version to `8.0.3` for group replication. It is also used for SemiSync and RemoteReplica.
+  - `innoDBCluster` : Suppose you have an expression like, `8.0.3`, it indicates that it's possible to update from the current version to `8.0.3` for InnoDB Cluster.
   - `standalone`: Suppose you have an expression like, `8.0.3`, it indicates that it's possible to update from the current version to `8.0.3` for standalone.
+
+If both `allowlist.innoDBCluster` and `denylist.innoDBCluster` are empty, an InnoDB Cluster uses the `groupReplication` lists. InnoDB Cluster has its own lists because MySQL Shell (used by InnoDB Cluster) can refuse a server version that plain Group Replication accepts.
 
 ### spec.podSecurityPolicies.databasePolicyName
 
