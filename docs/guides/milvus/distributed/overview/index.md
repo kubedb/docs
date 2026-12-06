@@ -44,8 +44,8 @@ Cross data center replication is asynchronous. Measured on a test installation o
 | Scenario | Acknowledged writes lost | Writes back after |
 |---|---|---|
 | Planned switchover | none | 30-55 s (`Steady` after 25-45 s) |
-| Active data center lost | only writes not yet replicated (none in the tests) | about 2 min |
-| Active data center's Milvus lost, data center alive | as above, after you hand the Lease over | 70-95 s after the handoff |
+| Active data center lost | only writes not yet replicated (at most 1 per failover in the tests); KubeDB counts them and holds the rebuild until you accept the loss | about 2 min |
+| Active data center's Milvus lost, data center alive | as above, after you hand the Lease over | 65-95 s after the handoff |
 | The old active data center comes back | none; it is rebuilt as a standby by itself, or waits for you if it holds writes the new primary never received | - |
 
 > **Note:** After every move of the active data center, `<db>.<namespace>.svc.slice.local` needs about 30 s to point to the new one. Until then, writes reach the old data center and fail with `REPLICATE_VIOLATION`, or the connection fails. Make your applications retry failed requests on a new connection.
