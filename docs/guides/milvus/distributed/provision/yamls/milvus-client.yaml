@@ -1,0 +1,86 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: milvus-dcdr-client
+  namespace: demo
+data:
+  # milvus-cli: a small Milvus REST (v2) client.
+  #   milvus-cli create                      create the collection "ledger" (id: Int64, vector: 2 floats)
+  #   milvus-cli write <from> <count>        insert ids <from> .. <from>+<count>-1, one request each
+  #   milvus-cli probe <from> <count>        like write, one id per second; logs "<time> ack|fail <id>" to /tmp/probe.log
+  #   milvus-cli count                       number of rows
+  #   milvus-cli missing                     acknowledged ids (from every /tmp/*.log) not in the collection
+  #   milvus-cli role                        "writable" if a test insert is accepted, else the error
+  # MILVUS_HOST picks the server: the client Service (follows the active data center) by default.
+  milvus-cli: |
+    #!/bin/sh
+    H="${MILVUS_HOST:-milvus-dcdr.demo.svc.slice.local}"
+    C=ledger
+    call() { curl -s -m 10 -X POST "http://$H:8080/v2/vectordb/$1" \
+      -H "Authorization: Bearer $MILVUS_USER:$MILVUS_PASSWORD" -H 'Content-Type: application/json' -d "$2"; }
+    insert() { call entities/insert "{\"collectionName\":\"$C\",\"data\":[{\"id\":$1,\"vector\":[0.1,0.2]}]}"; }
+    case "$1" in
+    create)
+      call collections/create "{\"collectionName\":\"$C\",\"dimension\":2,\"primaryFieldName\":\"id\",\"idType\":\"Int64\",\"autoID\":false}"; echo ;;
+    write)
+      i=$2; end=$(($2 + $3)); ok=0
+      while [ $i -lt $end ]; do
+        r=$(insert $i)
+        case "$r" in *'"code":0'*) echo "$(date -u +%T) ack $i" >> /tmp/write.log; ok=$((ok+1)) ;;
+        *) echo "$(date -u +%T) fail $i $r" ;; esac
+        i=$((i+1))
+      done
+      echo "acknowledged $ok of $3" ;;
+    probe)
+      i=$2; end=$(($2 + $3))
+      while [ $i -lt $end ]; do
+        r=$(insert $i)
+        case "$r" in *'"code":0'*) echo "$(date -u +%T) ack $i" ;; *) echo "$(date -u +%T) fail $i $r" ;; esac >> /tmp/probe.log
+        i=$((i+1)); sleep 1
+      done ;;
+    count)
+      call entities/query "{\"collectionName\":\"$C\",\"filter\":\"id >= 0\",\"outputFields\":[\"count(*)\"],\"consistencyLevel\":\"Strong\"}" \
+        | sed -n 's/.*"count(\*)":\([0-9]*\).*/\1/p' ;;
+    missing)
+      call entities/query "{\"collectionName\":\"$C\",\"filter\":\"id >= 0\",\"outputFields\":[\"id\"],\"limit\":16384,\"consistencyLevel\":\"Strong\"}" \
+        | grep -o '"id":[0-9]*' | cut -d: -f2 | sort -n > /tmp/have
+      cat /tmp/*.log 2>/dev/null | awk '$2=="ack"{print $3}' | sort -n > /tmp/acked
+      echo "acknowledged $(wc -l < /tmp/acked), present $(wc -l < /tmp/have), missing:"
+      grep -vxFf /tmp/have /tmp/acked || echo none ;;
+    role)
+      r=$(insert 999999999)
+      case "$r" in *'"code":0'*) call entities/delete "{\"collectionName\":\"$C\",\"filter\":\"id == 999999999\"}" >/dev/null; echo writable ;;
+      *) echo "$r" ;; esac ;;
+    *) echo "usage: milvus-cli create | write <from> <count> | probe <from> <count> | count | missing | role" ;;
+    esac
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: milvus-dcdr-client
+  namespace: demo
+spec:
+  containers:
+  - name: client
+    image: curlimages/curl:8.11.1
+    command: ["sleep", "infinity"]
+    env:
+    - name: MILVUS_USER
+      valueFrom:
+        secretKeyRef:
+          name: milvus-dcdr-auth
+          key: username
+    - name: MILVUS_PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: milvus-dcdr-auth
+          key: password
+    volumeMounts:
+    - name: script
+      mountPath: /usr/local/bin/milvus-cli
+      subPath: milvus-cli
+  volumes:
+  - name: script
+    configMap:
+      name: milvus-dcdr-client
+      defaultMode: 0755

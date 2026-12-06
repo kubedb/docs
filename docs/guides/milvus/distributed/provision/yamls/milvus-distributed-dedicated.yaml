@@ -1,0 +1,53 @@
+apiVersion: kubedb.com/v1alpha2
+kind: Milvus
+metadata:
+  name: milvus-dcdr
+  namespace: demo
+spec:
+  version: "2.6.27"
+  distributed: true
+  storageType: Durable
+  topology:
+    mode: Distributed
+    distributed:
+      mixcoord:
+        replicas: 1
+      datanode:
+        replicas: 1
+      querynode:
+        replicas: 1
+      proxy:
+        replicas: 1
+      streamingnode:
+        replicas: 1
+        storageType: Durable
+        storage:
+          accessModes: [ReadWriteOnce]
+          resources:
+            requests:
+              storage: 10Gi
+  disasterRecovery:
+    maxFailoverLagSeconds: 30
+    maxRebuildLossSeconds: 0
+    dataCenters:
+    - name: spoke-1
+      metaStorage:
+        externallyManaged: true
+        endpoints:
+        - http://milvus-dcdr-etcd-spoke-1.demo.svc.slice.local:2379
+      objectStorage:
+        configSecret:
+          name: milvus-dcdr-objstore-spoke-1
+    - name: spoke-2
+      metaStorage:
+        externallyManaged: true
+        endpoints:
+        - http://milvus-dcdr-etcd-spoke-2.demo.svc.slice.local:2379
+      objectStorage:
+        configSecret:
+          name: milvus-dcdr-objstore-spoke-2
+  podTemplate:
+    spec:
+      podPlacementPolicy:
+        name: milvus-dcdr
+  deletionPolicy: WipeOut

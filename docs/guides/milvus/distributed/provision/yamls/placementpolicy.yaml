@@ -1,0 +1,23 @@
+apiVersion: apps.k8s.appscode.com/v1
+kind: PlacementPolicy
+metadata:
+  name: milvus-dcdr
+spec:
+  clusterSpreadConstraint:
+    distributionRules:
+    - clusterName: spoke-1
+      replicaIndices: [0]
+      role: Member
+    - clusterName: spoke-2
+      replicaIndices: [1]
+      role: Member
+    - clusterName: hub
+      replicaIndices: []
+      role: Arbiter
+    failoverPolicy:
+      mode: TwoDC
+      failoverGroupRef:
+        name: milvus-dcdr
+    slice:
+      projectNamespace: kubeslice-demo-distributed-postgres
+      sliceName: demo-slice
