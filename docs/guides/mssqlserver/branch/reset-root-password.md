@@ -48,6 +48,7 @@ apiVersion: cert-manager.io/v1
 kind: Issuer
 metadata:
   name: mssql-reset-source-ca-selfsigned
+  namespace: demo
 spec:
   selfSigned: {}
 ---
@@ -55,6 +56,7 @@ apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
   name: mssql-reset-source-ca
+  namespace: demo
 spec:
   isCA: true
   commonName: mssql-reset-source-ca
@@ -71,6 +73,7 @@ apiVersion: cert-manager.io/v1
 kind: Issuer
 metadata:
   name: mssql-reset-source-ca
+  namespace: demo
 spec:
   ca:
     secretName: mssql-reset-source-ca
