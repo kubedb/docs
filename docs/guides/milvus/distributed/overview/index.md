@@ -39,7 +39,7 @@ KubeDB can run one Milvus in two data centers. One data center takes the writes;
 
 ## What to expect
 
-Cross data center replication is asynchronous. Measured on a test installation of this guide's topology (Standalone and Distributed, shared and dedicated object storage), with a client that writes one row per second through the slice name:
+Cross data center replication is asynchronous. Measured on a test installation of this guide's topology (Standalone and Distributed, shared and dedicated object storage; Milvus 2.6.27 and 3.0.0), with a client that writes one row per second through the slice name:
 
 | Scenario | Acknowledged writes lost | Writes back after |
 |---|---|---|

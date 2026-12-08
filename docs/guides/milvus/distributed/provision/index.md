@@ -42,11 +42,13 @@ The rest of the page is the same for all four.
 export HUB=~/dcdr/hub.kubeconfig S1=~/dcdr/spoke-1.kubeconfig S2=~/dcdr/spoke-2.kubeconfig
 ```
 
-Pick a `MilvusVersion` from the KubeDB catalog. DC-DR needs Milvus `2.6.16` or later; this guide uses `2.6.27`:
+Pick a `MilvusVersion` from the KubeDB catalog. DC-DR needs Milvus `2.6.16` or later, including `3.0.0`; this guide uses `2.6.27`:
 
 ```bash
 $ kubectl --kubeconfig $HUB get milvusversion 2.6.27
 ```
+
+> **Note:** The steps are the same for Milvus `3.0.0`; set `version: "3.0.0"` in the Milvus object. KubeDB sets `dataCoord.import.enableL0Import: true` in every data center, because the rebuild seeds the old primary by bulk importing a backup that includes delete (L0) segments, and Milvus 3.0 turns L0 import off by default. A value for it in `spec.configuration` is ignored.
 
 ## Step 1: Create the failover group and the PlacementPolicy
 

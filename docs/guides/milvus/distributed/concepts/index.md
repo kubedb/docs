@@ -72,7 +72,7 @@ Both budgets can be overridden for one event with an annotation; see [Switchover
 ## Limitations
 
 - Exactly two Member data centers (`failoverPolicy.mode: TwoDC`).
-- Milvus 2.6.16 or later (CDC switchover and force promote).
+- Milvus 2.6.16 or later (CDC switchover and force promote); tested with 2.6.27 and 3.0.0.
 - Not supported on a DC-DR Milvus yet: `spec.archiver` and `spec.init.archiver`, `spec.monitor`, `spec.tls`, `spec.halted`, virtual auth Secrets, and `disableSecurity` (CDC needs authentication).
 - MilvusOpsRequests are not covered by this release.
 - The object storage secret is copied to every spoke, because each data center's Milvus reads it.
