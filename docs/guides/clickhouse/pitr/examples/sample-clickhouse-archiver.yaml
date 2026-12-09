@@ -27,6 +27,12 @@ spec:
       failedJobsHistoryLimit: 1
       schedule: "*/30 * * * *"
     sessionHistoryLimit: 2
+  manifestBackup:
+    scheduler:
+      successfulJobsHistoryLimit: 1
+      failedJobsHistoryLimit: 1
+      schedule: "*/30 * * * *"
+    sessionHistoryLimit: 2
   backupStorage:
     ref:
       name: "s3-storage"
