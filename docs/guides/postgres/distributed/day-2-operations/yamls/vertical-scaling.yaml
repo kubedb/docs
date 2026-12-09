@@ -1,0 +1,19 @@
+apiVersion: ops.kubedb.com/v1alpha1
+kind: PostgresOpsRequest
+metadata:
+  name: pg-docs-vertical-scaling
+  namespace: demo
+spec:
+  type: VerticalScaling
+  databaseRef:
+    name: pg-docs
+  timeout: 30m
+  apply: IfReady
+  verticalScaling:
+    postgres:
+      resources:
+        requests:
+          cpu: 300m
+          memory: 640Mi
+        limits:
+          memory: 1Gi
