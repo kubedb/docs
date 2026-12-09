@@ -1,0 +1,23 @@
+apiVersion: ops.kubedb.com/v1alpha1
+kind: PostgresOpsRequest
+metadata:
+  name: pg-docs-add-tls
+  namespace: demo
+spec:
+  type: ReconfigureTLS
+  databaseRef:
+    name: pg-docs
+  timeout: 30m
+  apply: IfReady
+  tls:
+    sslMode: require
+    clientAuthMode: md5
+    issuerRef:
+      apiGroup: cert-manager.io
+      kind: Issuer
+      name: pg-docs-ca-issuer
+    certificates:
+    - alias: server
+      subject:
+        organizations:
+        - kubedb
