@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="408" viewBox="0 0 760 408" role="img" aria-labelledby="t d" font-family="Inter, Helvetica, Arial, sans-serif">
+  <title id="t">How a DC-DR Postgres fits together</title>
+  <desc id="d">The hub cluster runs the KubeDB operators and the DR control plane and delivers the database pods to data center A and data center B through OCM ManifestWorks. Data center A is active: its primary takes the writes. Data center B is standby: it streams WAL from the primary over the KubeSlice network and can take over.</desc>
+  <defs>
+    <marker id="h" orient="auto" markerWidth="8" markerHeight="8" refX="6" refY="4"><path d="M0 0 L8 4 L0 8 Z" fill="#8a93a6"/></marker>
+    <marker id="hb" orient="auto" markerWidth="8" markerHeight="8" refX="6" refY="4"><path d="M0 0 L8 4 L0 8 Z" fill="#1f56c7"/></marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="759" height="407" rx="12" fill="#fbfcfe" stroke="#e3e7ee"/>
+  <g fill="none" stroke="#8a93a6" stroke-width="2" stroke-linecap="round">
+    <path d="M380 112 V176"/>
+    <path d="M184 176 H576"/>
+    <path d="M184 176 V232" marker-end="url(#h)"/>
+    <path d="M576 176 V232" marker-end="url(#h)"/>
+  </g>
+  <path d="M304 292 H448" fill="none" stroke="#1f56c7" stroke-width="2" stroke-linecap="round" marker-end="url(#hb)"/>
+  <rect x="260" y="32" width="240" height="80" rx="10" fill="#ffffff" stroke="#c9d1de"/>
+  <text x="380" y="66" text-anchor="middle" font-size="15" font-weight="700" fill="#1d2433">Hub cluster</text>
+  <text x="380" y="88" text-anchor="middle" font-size="13" fill="#3a4354">KubeDB operators, DR control plane</text>
+  <rect x="64" y="240" width="240" height="104" rx="10" fill="#eaf0fb" stroke="#9db4e6"/>
+  <text x="184" y="272" text-anchor="middle" font-size="15" font-weight="700" fill="#1d2433">Data center A · active</text>
+  <text x="184" y="294" text-anchor="middle" font-size="13" fill="#3a4354">primary + standby</text>
+  <text x="184" y="314" text-anchor="middle" font-size="13" fill="#3a4354">takes the writes</text>
+  <rect x="456" y="240" width="240" height="104" rx="10" fill="#ffffff" stroke="#c9d1de"/>
+  <text x="576" y="272" text-anchor="middle" font-size="15" font-weight="700" fill="#1d2433">Data center B · standby</text>
+  <text x="576" y="294" text-anchor="middle" font-size="13" fill="#3a4354">two streaming standbys</text>
+  <text x="576" y="314" text-anchor="middle" font-size="13" fill="#3a4354">ready to take over</text>
+  <text x="392" y="148" font-size="13" fill="#5b6475">ManifestWork (OCM)</text>
+  <text x="380" y="280" text-anchor="middle" font-size="13" fill="#1f56c7">WAL stream</text>
+  <text x="380" y="314" text-anchor="middle" font-size="13" fill="#5b6475">KubeSlice</text>
+</svg>

@@ -1,0 +1,36 @@
+apiVersion: core.kubestash.com/v1alpha1
+kind: BackupConfiguration
+metadata:
+  name: pg-docs-logical
+  namespace: demo
+spec:
+  target:
+    apiGroup: kubedb.com
+    kind: Postgres
+    namespace: demo
+    name: pg-docs
+  backends:
+  - name: s3-backend
+    storageRef:
+      namespace: demo
+      name: s3-storage
+    retentionPolicy:
+      name: postgres-retention-policy
+      namespace: demo
+  sessions:
+  - name: logical
+    scheduler:
+      schedule: "0 5 * * *"
+      jobTemplate:
+        backoffLimit: 1
+    repositories:
+    - name: pg-docs-logical
+      backend: s3-backend
+      directory: /demo/pg-docs/logical
+      encryptionSecret:
+        name: encrypt-secret
+        namespace: demo
+    addon:
+      name: postgres-addon
+      tasks:
+      - name: logical-backup
