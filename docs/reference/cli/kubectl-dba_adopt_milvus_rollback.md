@@ -39,7 +39,7 @@ kubectl-dba adopt milvus rollback [RELEASE] [flags]
   -h, --help                       help for rollback
       --name string                Name of the Milvus, for an adoption done by hand (no state ConfigMap)
       --querynode-delay duration   Overlap: time a new QueryNode serves before an old one stops (raise it for large collections) (default 1m0s)
-      --role-label string          Pod label that names a workload's Milvus role (default "component")
+      --role-label string          Pod label that names a workload's Milvus role (with the default, app.kubernetes.io/component is used when it is missing) (default "component")
       --selector string            Label selector of the cluster's workloads (default app.kubernetes.io/instance=RELEASE)
       --settle duration            Pause after each role (default 20s)
       --timeout duration           Longest wait for one step (pods Ready or gone) (default 15m0s)
