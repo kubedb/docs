@@ -33,23 +33,28 @@ kubectl-dba adopt milvus plan [RELEASE] [flags]
 ### Options
 
 ```
-      --auth-secret string          Existing basic-auth Secret with the current root user and password
-      --config-file string          The effective milvus.yaml, when it is not mounted from a ConfigMap or Secret
-      --etcd-auth-secret string     Basic-auth Secret for an etcd that uses authentication
-  -f, --filename string             File with the adoption options (kind MilvusAdoption; "plan --output-dir" writes one). Flags given on the command line win
-  -h, --help                        help for plan
-      --name string                 Name of the Milvus object (default: the name of the Service clients use, which KubeDB then takes over)
-      --output-dir string           Write the objects to this directory (Secrets unredacted, mode 0600)
-      --restricted-scc              Set spec.restrictedSCC (OpenShift)
-      --role-label string           Pod label that names a workload's Milvus role (default "component")
-      --root-password-file string   File holding the current root password (default: common.security.defaultRootPassword of the running config)
-      --selector string             Label selector of the cluster's workloads (default app.kubernetes.io/instance=RELEASE)
-      --skip-credential-check       Do not log in to the running cluster to check the root credentials
-      --tls-ca-secret string        Secret (tls.crt, tls.key) with the CA clients trust; an Issuer is created from it and KubeDB issues and renews the certificates
-      --tls-client-secret string    Existing Secret (tls.crt, tls.key, ca.crt) with the client certificate KubeDB presents when client mTLS is on
-      --tls-issuer string           cert-manager issuer on the CA clients trust, as name, Issuer/name or ClusterIssuer/name; KubeDB then issues and renews the certificates (found by itself if the running certificate came from cert-manager)
-      --version string              MilvusVersion to use (default: the one matching the running image)
-      --workload stringArray        Map a workload to a role, as role[/group]=Kind/name (repeat for each workload; replaces --selector)
+      --auth-secret string                   Existing basic-auth Secret with the current root user and password
+      --config-file string                   The effective milvus.yaml, when it is not mounted from a ConfigMap or Secret
+      --etcd-auth-secret string              Basic-auth Secret for an etcd that uses authentication
+  -f, --filename string                      File with the adoption options (kind MilvusAdoption; "plan --output-dir" writes one). Flags given on the command line win
+  -h, --help                                 help for plan
+      --name string                          Name of the Milvus object (default: the name of the Service clients use, which KubeDB then takes over)
+      --object-storage-address string        Object storage host when the TLS endpoint differs from the running one (needs a CA flag)
+      --object-storage-ca-configmap string   ConfigMap NAME[/KEY] (default key ca.crt) with that CA, instead of a Secret
+      --object-storage-ca-secret string      Secret NAME[/KEY] (default key ca.crt) with the CA that signed the object storage certificate; the Milvus then reaches the object storage over TLS (spec.objectStorage.tls)
+      --object-storage-port int              Object storage port when the TLS endpoint differs from the running one (needs a CA flag)
+      --output-dir string                    Write the objects to this directory (Secrets unredacted, mode 0600)
+      --restricted-scc                       Set spec.restrictedSCC (OpenShift)
+      --role-label string                    Pod label that names a workload's Milvus role (with the default, app.kubernetes.io/component is used when it is missing) (default "component")
+      --root-password-file string            File holding the current root password (default: common.security.defaultRootPassword of the running config)
+      --selector string                      Label selector of the cluster's workloads (default app.kubernetes.io/instance=RELEASE)
+      --skip-credential-check                Do not log in to the running cluster to check the root credentials
+      --tls-ca-secret string                 Secret (tls.crt, tls.key) with the CA clients trust; an Issuer is created from it and KubeDB issues and renews the certificates
+      --tls-client-secret string             Existing Secret (tls.crt, tls.key, ca.crt) with the client certificate KubeDB presents when client mTLS is on
+      --tls-issuer string                    cert-manager issuer on the CA clients trust, as name, Issuer/name or ClusterIssuer/name; KubeDB then issues and renews the certificates (found by itself if the running certificate came from cert-manager)
+      --tls-server-ca-file string            PEM file with the CA clients trust, for server-only TLS when the config names no tls.caPemPath and the certificate's Secret has no ca.crt
+      --version string                       MilvusVersion to use (default: the one matching the running image)
+      --workload stringArray                 Map a workload to a role, as role[/group]=Kind/name (repeat for each workload; replaces --selector)
 ```
 
 ### Options inherited from parent commands
