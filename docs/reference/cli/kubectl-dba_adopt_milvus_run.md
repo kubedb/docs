@@ -18,7 +18,7 @@ Runs the checks of "plan", creates the Secrets, the state ConfigMap NAME-adopt (
 
  Then it hands the roles over one at a time:
 
-  *  --method overlap (default): start KubeDB's pods of a role, wait until they are Ready, then stop the chart's. QueryNodes move one at a time. No role stops serving while it moves; it needs room for one extra set of pods of a role (one extra QueryNode).
+  *  --method overlap (default): start one KubeDB pod of a role, wait until it is Ready, then stop one of the chart's; repeat. No role stops serving while it moves; it needs room for one extra pod at a time.
   *  --method stop-start: stop the chart's pods of a role, then start KubeDB's. Each role is briefly unavailable; no extra capacity is needed.
 
  Progress is recorded in the state ConfigMap: if the command stops, run it again and it continues where it was. "rollback" gives the cluster back.
@@ -40,29 +40,35 @@ kubectl-dba adopt milvus run [RELEASE] [flags]
 ### Options
 
 ```
-      --auth-secret string          Existing basic-auth Secret with the current root user and password
-      --config-file string          The effective milvus.yaml, when it is not mounted from a ConfigMap or Secret
-      --etcd-auth-secret string     Basic-auth Secret for an etcd that uses authentication
-  -f, --filename string             File with the adoption options (kind MilvusAdoption; "plan --output-dir" writes one). Flags given on the command line win
-  -h, --help                        help for run
-      --method string               Handover method: overlap or stop-start (default "overlap")
-      --name string                 Name of the Milvus object (default: the name of the Service clients use, which KubeDB then takes over)
-      --querynode-delay duration    Overlap: time a new QueryNode serves before an old one stops (raise it for large collections) (default 1m0s)
-      --ready-timeout duration      Longest wait for the operator, and for the Milvus to be Ready at the end (default 15m0s)
-      --restricted-scc              Set spec.restrictedSCC (OpenShift)
-      --role-label string           Pod label that names a workload's Milvus role (default "component")
-      --root-password-file string   File holding the current root password (default: common.security.defaultRootPassword of the running config)
-      --selector string             Label selector of the cluster's workloads (default app.kubernetes.io/instance=RELEASE)
-      --settle duration             Pause after each role (default 20s)
-      --skip-config-check           Do not stop when the rendered config differs from the running one
-      --skip-credential-check       Do not log in to the running cluster to check the root credentials
-      --timeout duration            Longest wait for one step (pods Ready or gone) (default 15m0s)
-      --tls-ca-secret string        Secret (tls.crt, tls.key) with the CA clients trust; an Issuer is created from it and KubeDB issues and renews the certificates
-      --tls-client-secret string    Existing Secret (tls.crt, tls.key, ca.crt) with the client certificate KubeDB presents when client mTLS is on
-      --tls-issuer string           cert-manager issuer on the CA clients trust, as name, Issuer/name or ClusterIssuer/name; KubeDB then issues and renews the certificates (found by itself if the running certificate came from cert-manager)
-      --version string              MilvusVersion to use (default: the one matching the running image)
-      --workload stringArray        Map a workload to a role, as role[/group]=Kind/name (repeat for each workload; replaces --selector)
-      --yes                         Proceed; without it, run only shows what it would do
+      --auth-secret string                   Existing basic-auth Secret with the current root user and password
+      --config-file string                   The effective milvus.yaml, when it is not mounted from a ConfigMap or Secret
+      --etcd-auth-secret string              Basic-auth Secret for an etcd that uses authentication
+  -f, --filename string                      File with the adoption options (kind MilvusAdoption; "plan --output-dir" writes one). Flags given on the command line win
+  -h, --help                                 help for run
+      --method string                        Handover method: overlap or stop-start (default "overlap")
+      --name string                          Name of the Milvus object (default: the name of the Service clients use, which KubeDB then takes over)
+      --object-storage-address string        Object storage host when the TLS endpoint differs from the running one (needs a CA flag)
+      --object-storage-ca-configmap string   ConfigMap NAME[/KEY] (default key ca.crt) with that CA, instead of a Secret
+      --object-storage-ca-secret string      Secret NAME[/KEY] (default key ca.crt) with the CA that signed the object storage certificate; the Milvus then reaches the object storage over TLS (spec.objectStorage.tls)
+      --object-storage-port int              Object storage port when the TLS endpoint differs from the running one (needs a CA flag)
+      --querynode-delay duration             Overlap: time a new QueryNode serves before an old one stops (raise it for large collections) (default 1m0s)
+      --ready-timeout duration               Longest wait for the operator, and for the Milvus to be Ready at the end (default 15m0s)
+      --restricted-scc                       Set spec.restrictedSCC (OpenShift)
+      --role-label string                    Pod label that names a workload's Milvus role (with the default, app.kubernetes.io/component is used when it is missing) (default "component")
+      --root-password-file string            File holding the current root password (default: common.security.defaultRootPassword of the running config)
+      --selector string                      Label selector of the cluster's workloads (default app.kubernetes.io/instance=RELEASE)
+      --settle duration                      Pause after each role (default 20s)
+      --skip-config-check                    Do not stop when the rendered config differs from the running one
+      --skip-credential-check                Do not log in to the running cluster to check the root credentials
+      --skip-object-storage-check            Do not test TLS to the object storage from a short-lived Pod before anything moves (only with an --object-storage-ca-* flag)
+      --timeout duration                     Longest wait for one step (pods Ready or gone) (default 15m0s)
+      --tls-ca-secret string                 Secret (tls.crt, tls.key) with the CA clients trust; an Issuer is created from it and KubeDB issues and renews the certificates
+      --tls-client-secret string             Existing Secret (tls.crt, tls.key, ca.crt) with the client certificate KubeDB presents when client mTLS is on
+      --tls-issuer string                    cert-manager issuer on the CA clients trust, as name, Issuer/name or ClusterIssuer/name; KubeDB then issues and renews the certificates (found by itself if the running certificate came from cert-manager)
+      --tls-server-ca-file string            PEM file with the CA clients trust, for server-only TLS when the config names no tls.caPemPath and the certificate's Secret has no ca.crt
+      --version string                       MilvusVersion to use (default: the one matching the running image)
+      --workload stringArray                 Map a workload to a role, as role[/group]=Kind/name (repeat for each workload; replaces --selector)
+      --yes                                  Proceed; without it, run only shows what it would do
 ```
 
 ### Options inherited from parent commands
