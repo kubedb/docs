@@ -156,8 +156,6 @@ spec:
       port: 19530
       scheme: http
   secret:
-    apiGroup: ""
-    kind: Secret
     name: sample-milvus-auth
   type: kubedb.com/milvus
   version: 2.6.11
