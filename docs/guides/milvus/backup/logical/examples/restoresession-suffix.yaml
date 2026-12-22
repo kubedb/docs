@@ -1,21 +1,21 @@
 apiVersion: core.kubestash.com/v1alpha1
 kind: RestoreSession
 metadata:
-  name: milvus-restore-two-collections
+  name: sample-milvus-restore-suffix
   namespace: demo
 spec:
   target:
     apiGroup: kubedb.com
     kind: Milvus
     namespace: demo
-    name: milvus
+    name: sample-milvus
   dataSource:
-    repository: milvus-logical-repo
+    repository: s3-milvus-repo
     snapshot: latest
   addon:
     name: milvus-addon
     tasks:
       - name: logical-backup-restore
         params:
-          collections: "default.products,default.reviews"
+          collections: "default.products"
           restoreSuffix: "_restored"
