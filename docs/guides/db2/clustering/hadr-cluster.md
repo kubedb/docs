@@ -145,29 +145,29 @@ KubeDB creates the following resources:
 ```bash
 $ kubectl get db2,petset,pod,svc,secret,pvc,lease -n demo
 NAME                      TYPE                  VERSION    STATUS   AGE
-db2.kubedb.com/db2-hadr   kubedb.com/v1alpha2   11.5.8.0   Ready    14m
+db2.kubedb.com/db2-hadr   kubedb.com/v1alpha2   11.5.8.0   Ready    4m47s
 
 NAME                                    DESIRED   READY   AGE
-petset.apps.k8s.appscode.com/db2-hadr   2         2       10m
+petset.apps.k8s.appscode.com/db2-hadr   2         2       4m47s
 
 NAME             READY   STATUS    RESTARTS   AGE
-pod/db2-hadr-0   2/2     Running   0          10m
-pod/db2-hadr-1   2/2     Running   0          8m34s
+pod/db2-hadr-0   2/2     Running   0          4m47s
+pod/db2-hadr-1   2/2     Running   0          4m43s
 
 NAME                       TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)                                  AGE
-service/db2-hadr           ClusterIP   10.43.125.113   <none>        50000/TCP                                10m
-service/db2-hadr-pods      ClusterIP   None            <none>        50000/TCP,8080/TCP,55000/TCP,55001/TCP   10m
-service/db2-hadr-standby   ClusterIP   10.43.35.96     <none>        50000/TCP                                10m
+service/db2-hadr           ClusterIP   10.43.228.151   <none>        50000/TCP                                4m47s
+service/db2-hadr-pods      ClusterIP   None            <none>        50000/TCP,8080/TCP,55000/TCP,55001/TCP   4m47s
+service/db2-hadr-standby   ClusterIP   10.43.240.48    <none>        50000/TCP                                4m47s
 
 NAME                   TYPE                       DATA   AGE
-secret/db2-hadr-auth   kubernetes.io/basic-auth   2      10m
+secret/db2-hadr-auth   kubernetes.io/basic-auth   2      4m47s
 
-NAME                                        STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   AGE
-persistentvolumeclaim/db2-data-db2-hadr-0   Bound    pvc-421dee4e-fc8e-428c-b0cb-51a85251aa0c   10Gi       RWO            local-path     10m
-persistentvolumeclaim/db2-data-db2-hadr-1   Bound    pvc-de4e4a37-24a4-4398-a154-6e64e8ada52f   10Gi       RWO            local-path     8m34s
+NAME                                        STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/db2-data-db2-hadr-0   Bound    pvc-4f62b374-a207-4f90-864e-c58dbca7deb2   10Gi       RWO            local-path     <unset>                 4m47s
+persistentvolumeclaim/db2-data-db2-hadr-1   Bound    pvc-ea4df05e-4467-4fab-bee4-b62f3bcfec0e   10Gi       RWO            local-path     <unset>                 4m43s
 
 NAME                                              HOLDER       AGE
-lease.coordination.k8s.io/db2-hadr-hadr-primary   db2-hadr-0   6m52s
+lease.coordination.k8s.io/db2-hadr-hadr-primary   db2-hadr-0   3m3s
 ```
 
 - `db2-hadr` always points to the primary. Use it for reads and writes.
@@ -182,8 +182,8 @@ The pods are labelled with their role:
 ```bash
 $ kubectl get pods -n demo -L kubedb.com/role
 NAME         READY   STATUS    RESTARTS   AGE     ROLE
-db2-hadr-0   2/2     Running   0          6m14s   primary
-db2-hadr-1   2/2     Running   0          4m45s   standby
+db2-hadr-0   2/2     Running   0          4m47s   primary
+db2-hadr-1   2/2     Running   0          4m43s   standby
 ```
 
 The conditions of the `DB2` object describe the replication:
@@ -265,7 +265,59 @@ A database that you create by hand with `db2 create database` is **not** replica
 
 When you remove a name from the list, KubeDB stops replicating that database. Its data stays on the primary, and the copies on the standbys are dropped.
 
+## Scale the Cluster
+
+To add an auxiliary standby, increase `spec.replicas`:
+
+```bash
+$ kubectl patch db2 -n demo db2-hadr --type=merge -p '{"spec":{"replicas":3}}'
+db2.kubedb.com/db2-hadr patched
+```
+
+The `HADRPeer` condition turns `False` while the databases are copied to the new pod, and `True` again when it has caught up. The primary and the existing standby keep working:
+
+```bash
+$ kubectl wait db2 -n demo db2-hadr --for=condition=HADRPeer=false --timeout=5m
+db2.kubedb.com/db2-hadr condition met
+
+$ kubectl wait db2 -n demo db2-hadr --for=condition=HADRPeer --timeout=20m
+db2.kubedb.com/db2-hadr condition met
+
+$ kubectl get pods -n demo -L kubedb.com/role
+NAME         READY   STATUS    RESTARTS   AGE     ROLE
+db2-hadr-0   2/2     Running   0          8m43s   primary
+db2-hadr-1   2/2     Running   0          8m39s   standby
+db2-hadr-2   2/2     Running   0          3m52s   standby
+```
+
+The new pod is an auxiliary standby, so it replicates in `SUPERASYNC` mode and stays in `REMOTE_CATCHUP`:
+
+```bash
+$ kubectl exec -n demo db2-hadr-2 -c db2 -- su - db2inst1 -c "db2pd -db TESTDB -hadr" | grep -E "HADR_ROLE|HADR_STATE|HADR_SYNCMODE|HADR_CONNECT_STATUS "
+                            HADR_ROLE = STANDBY
+                        HADR_SYNCMODE = SUPERASYNC
+                           HADR_STATE = REMOTE_CATCHUP
+                  HADR_CONNECT_STATUS = CONNECTED
+```
+
+Scale back to two pods:
+
+```bash
+$ kubectl patch db2 -n demo db2-hadr --type=merge -p '{"spec":{"replicas":2}}'
+db2.kubedb.com/db2-hadr patched
+
+$ kubectl wait pod -n demo db2-hadr-2 --for=delete --timeout=5m
+pod/db2-hadr-2 condition met
+
+$ kubectl wait db2 -n demo db2-hadr --for=condition=HADRPeer --timeout=10m
+db2.kubedb.com/db2-hadr condition met
+```
+
+> KubeDB always removes the pod with the highest number. Do not scale down while that pod is the primary. Its PVC is kept and is used again if you scale up later.
+
 ## Cleaning Up
+
+If you want to continue with the [failover guide](/docs/guides/db2/failover/failover.md), keep the cluster.
 
 To clean up the Kubernetes resources created by this tutorial, run:
 

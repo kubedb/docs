@@ -20,7 +20,7 @@ When the primary of a DB2 HADR cluster fails, KubeDB promotes the principal stan
 
 - You need to have a Kubernetes cluster, and the `kubectl` command-line tool must be configured to communicate with your cluster.
 
-- Install the KubeDB operator in your cluster following the steps [here](/docs/setup/README.md).
+- Install the KubeDB operator in your cluster following the steps [here](/docs/setup/README.md). Include `--set global.featureGates.DB2=true` in the helm command to enable `DB2`.
 
 - Deploy the `db2-hadr` cluster from the [HADR cluster guide](/docs/guides/db2/clustering/hadr-cluster.md) in the `demo` namespace, create the `ledger` table, and wait until its `HADRPeer` condition is `True`.
 
@@ -42,9 +42,9 @@ Find the primary:
 
 ```bash
 $ kubectl get pods -n demo -L kubedb.com/role
-NAME         READY   STATUS    RESTARTS   AGE     ROLE
-db2-hadr-0   2/2     Running   0          7m41s   primary
-db2-hadr-1   2/2     Running   0          6m12s   standby
+NAME         READY   STATUS    RESTARTS   AGE   ROLE
+db2-hadr-0   2/2     Running   0          10m   primary
+db2-hadr-1   2/2     Running   0          10m   standby
 ```
 
 Insert a row on it:
@@ -64,13 +64,20 @@ $ kubectl delete pod -n demo db2-hadr-0
 pod "db2-hadr-0" deleted from demo namespace
 ```
 
-After about 30 seconds, `db2-hadr-1` is the primary. The old primary has no role until it has rejoined:
+Wait for `db2-hadr-1` to become the primary. This takes about 30 seconds:
+
+```bash
+$ kubectl wait pod -n demo db2-hadr-1 --for=jsonpath='{.metadata.labels.kubedb\.com/role}'=primary --timeout=3m
+pod/db2-hadr-1 condition met
+```
+
+The old primary gets its role back a few seconds later, as a standby:
 
 ```bash
 $ kubectl get pods -n demo -L kubedb.com/role
-NAME         READY   STATUS    RESTARTS   AGE     ROLE
-db2-hadr-0   2/2     Running   0          6s
-db2-hadr-1   2/2     Running   0          6m45s   primary
+NAME         READY   STATUS    RESTARTS   AGE   ROLE
+db2-hadr-0   2/2     Running   0          7s    standby
+db2-hadr-1   2/2     Running   0          10m   primary
 ```
 
 The row is on the new primary, which also accepts writes:
@@ -92,9 +99,9 @@ $ kubectl wait db2 -n demo db2-hadr --for=condition=HADRPeer --timeout=10m
 db2.kubedb.com/db2-hadr condition met
 
 $ kubectl get pods -n demo -L kubedb.com/role
-NAME         READY   STATUS    RESTARTS   AGE     ROLE
-db2-hadr-0   2/2     Running   0          56s     standby
-db2-hadr-1   2/2     Running   0          7m35s   primary
+NAME         READY   STATUS    RESTARTS   AGE   ROLE
+db2-hadr-0   2/2     Running   0          53s   standby
+db2-hadr-1   2/2     Running   0          11m   primary
 ```
 
 The operator log shows each step:
@@ -124,25 +131,67 @@ A network failure takes longer because Db2 waits `spec.hadr.timeoutSeconds` befo
 
 ## Forced Failover
 
-If no standby can take over without losing data, KubeDB does not promote anything. This happens when the peer window has closed, for example because the KubeDB operator was down while the primary failed. The `HADRPeer` condition then has the reason `NoPrimary`:
+If no standby can take over without losing data, KubeDB does not promote anything. This happens when the peer window has closed, for example because the KubeDB operator was down while the primary failed.
+
+### Create the Situation
+
+The steps below reproduce this on the cluster from the previous section, where `db2-hadr-1` is now the primary. If you only want to know how to recover, continue with [Force a Standby to Take Over](#force-a-standby-to-take-over).
+
+> **Warning:** Do this on a test cluster only. It stops the KubeDB operator for a few minutes, for every database it manages.
+
+Stop the KubeDB operator, so that nobody can promote the standby in time:
+
+```bash
+$ kubectl scale statefulset -n kubedb kubedb-kubedb-provisioner --replicas=0
+statefulset.apps/kubedb-kubedb-provisioner scaled
+```
+
+Cut the primary off from the network:
+
+```bash
+$ kubectl debug -n demo db2-hadr-1 --image=nicolaka/netshoot:v0.13 --profile=netadmin --container=cut -- sh -c 'iptables -I INPUT -i eth0 -j DROP; iptables -I OUTPUT -o eth0 -j DROP'
+```
+
+Wait until the peer window of the standby has closed. This takes two to three minutes:
+
+```bash
+$ until kubectl exec -n demo db2-hadr-0 -c db2 -- su - db2inst1 -c "db2pd -db TESTDB -hadr" | grep "HADR_STATE = REMOTE_CATCHUP_PENDING"; do sleep 5; done
+                           HADR_STATE = REMOTE_CATCHUP_PENDING
+```
+
+Start the operator again:
+
+```bash
+$ kubectl scale statefulset -n kubedb kubedb-kubedb-provisioner --replicas=1
+statefulset.apps/kubedb-kubedb-provisioner scaled
+```
+
+### Check the Status
+
+While there is no primary, the `DB2` object is `NotReady`:
+
+```bash
+$ kubectl wait db2 -n demo db2-hadr --for=jsonpath='{.status.phase}'=NotReady --timeout=5m
+db2.kubedb.com/db2-hadr condition met
+
+$ kubectl get db2 -n demo db2-hadr
+NAME       TYPE                  VERSION    STATUS     AGE
+db2-hadr   kubedb.com/v1alpha2   11.5.8.0   NotReady   14m
+```
+
+The `HADRPeer` condition says why no standby can take over:
 
 ```bash
 $ kubectl get db2 -n demo db2-hadr -o jsonpath='{.status.conditions[?(@.type=="HADRPeer")].reason}: {.status.conditions[?(@.type=="HADRPeer")].message}{"\n"}'
 NoPrimary: no primary, and no standby is eligible for a lossless takeover; blocked by pod 0: TESTDB(REMOTE_CATCHUP_PENDING), SALES(REMOTE_CATCHUP_PENDING)
 
 $ kubectl get pods -n demo -L kubedb.com/role
-NAME         READY   STATUS    RESTARTS   AGE   ROLE
-db2-hadr-0   2/2     Running   0          20m   standby
-db2-hadr-1   2/2     Running   0          12m   standby
+NAME         READY   STATUS    RESTARTS   AGE     ROLE
+db2-hadr-0   2/2     Running   0          3m24s   standby
+db2-hadr-1   2/2     Running   0          14m     standby
 ```
 
-While there is no primary, the `DB2` object is `NotReady`:
-
-```bash
-$ kubectl get db2 -n demo db2-hadr
-NAME       TYPE                  VERSION    STATUS     AGE
-db2-hadr   kubedb.com/v1alpha2   11.5.8.0   NotReady   18m
-```
+### Force a Standby to Take Over
 
 If you can bring the old primary back, do that first. KubeDB then continues without any data loss.
 
@@ -158,11 +207,26 @@ db2.kubedb.com/db2-hadr annotated
 KubeDB promotes the pod, removes the annotation, and records the decision in the `HADRDataLossAccepted` condition:
 
 ```bash
+$ kubectl wait db2 -n demo db2-hadr --for=condition=HADRDataLossAccepted --timeout=3m
+db2.kubedb.com/db2-hadr condition met
+
 $ kubectl get db2 -n demo db2-hadr -o jsonpath='{range .status.conditions[*]}{.type}={.status} {.reason}: {.message}{"\n"}{end}' | grep DataLoss
-HADRDataLossAccepted=True ForcedFailover: db2-hadr-0 promoted BY FORCE outside the peer window at 2026-12-24T10:58:59Z for TESTDB, SALES; transactions committed on the old primary after its standby disconnected may be lost
+HADRDataLossAccepted=True ForcedFailover: db2-hadr-0 promoted BY FORCE outside the peer window at 2026-12-24T14:29:24Z for TESTDB, SALES; transactions committed on the old primary after its standby disconnected may be lost
 ```
 
-If the old primary comes back later, it becomes a standby of the new primary.
+If the old primary comes back later, it becomes a standby of the new primary. Undo the network cut to see it:
+
+```bash
+$ kubectl debug -n demo db2-hadr-1 --image=nicolaka/netshoot:v0.13 --profile=netadmin --container=heal -- sh -c 'iptables -D INPUT -i eth0 -j DROP; iptables -D OUTPUT -o eth0 -j DROP'
+
+$ kubectl wait db2 -n demo db2-hadr --for=condition=HADRPeer --timeout=15m
+db2.kubedb.com/db2-hadr condition met
+
+$ kubectl get pods -n demo -L kubedb.com/role
+NAME         READY   STATUS    RESTARTS   AGE    ROLE
+db2-hadr-0   2/2     Running   0          4m1s   primary
+db2-hadr-1   2/2     Running   0          14m    standby
+```
 
 ## Cleaning Up
 
