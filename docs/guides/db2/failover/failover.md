@@ -27,7 +27,7 @@ When the primary of a DB2 HADR cluster fails, KubeDB promotes the principal stan
 ## How Failover Works
 
 1. The coordinator container of the primary renews a Kubernetes Lease named `<db2-name>-hadr-primary` every few seconds, but only while Db2 accepts connections.
-2. If the primary fails, or is cut off from the network, it can no longer renew the lease. A primary that is cut off and has lost its standby also stops its own Db2 instance, so it cannot accept writes.
+2. If the primary fails, or is cut off from the network, it can no longer renew the lease. A primary that is cut off from both the Kubernetes API and its standby also stops its own Db2 instance, before the lease expires, so it cannot accept writes.
 3. KubeDB waits for the lease to expire. Then it promotes the principal standby, but only if Db2 is still inside the peer window. That guarantees that no committed transaction is lost.
 4. The `kubedb.com/role=primary` label moves to the new primary, and the `<db2-name>` service follows it.
 5. When the old primary is back, KubeDB makes it a standby. If its logs no longer match the new primary, KubeDB copies the databases to it again.
@@ -100,12 +100,14 @@ db2-hadr-1   2/2     Running   0          7m35s   primary
 The operator log shows each step:
 
 ```bash
-$ kubectl logs -n kubedb kubedb-kubedb-provisioner-0 -c operator | grep db2-hadr | grep -E "lease|promoting|rejoined"
+$ kubectl logs -n kubedb kubedb-kubedb-provisioner-0 -c operator | grep db2-hadr | grep -E "lease|promoting|as a standby|rejoined"
 "db2-hadr-1 can be promoted losslessly, but the primary lease is still held by db2-hadr-0; waiting for it to expire so a primary that is only cut off has stopped itself first" db2="demo/db2-hadr"
 "primary lease moved" db2="demo/db2-hadr" from="db2-hadr-0" to="db2-hadr-1"
 "promoting standby (lossless)" db2="demo/db2-hadr" pod="db2-hadr-1" databases="TESTDB,SALES"
-"rejoined without a re-seed" db2="demo/db2-hadr" database="TESTDB" pod="db2-hadr-0"
-"rejoined without a re-seed" db2="demo/db2-hadr" database="SALES" pod="db2-hadr-0"
+"started the old primary as a standby; waiting for it to catch up" db2="demo/db2-hadr" database="TESTDB" pod="db2-hadr-0"
+"started the old primary as a standby; waiting for it to catch up" db2="demo/db2-hadr" database="SALES" pod="db2-hadr-0"
+"rejoined without a re-seed" db2="demo/db2-hadr" database="TESTDB" pod="db2-hadr-0" hadrState="PEER"
+"rejoined without a re-seed" db2="demo/db2-hadr" database="SALES" pod="db2-hadr-0" hadrState="PEER"
 ```
 
 ## How Long Does a Failover Take
@@ -116,7 +118,7 @@ The time depends on how the primary fails. These were measured on a small, singl
 |------------------------------------------------|:-----------------:|
 | Primary pod deleted                            | 33 s              |
 | Db2 crashed on the primary                     | 31 s              |
-| Primary pod cut off from the network           | 72 s              |
+| Primary pod cut off from the network           | 68-76 s            |
 
 A network failure takes longer because Db2 waits `spec.hadr.timeoutSeconds` before it treats the connection as lost.
 
@@ -134,7 +136,13 @@ db2-hadr-0   2/2     Running   0          20m   standby
 db2-hadr-1   2/2     Running   0          12m   standby
 ```
 
-> Watch the `HADRPeer` condition to detect this. The `STATUS` column of the `DB2` object can still show `Ready` while there is no primary.
+While there is no primary, the `DB2` object is `NotReady`:
+
+```bash
+$ kubectl get db2 -n demo db2-hadr
+NAME       TYPE                  VERSION    STATUS     AGE
+db2-hadr   kubedb.com/v1alpha2   11.5.8.0   NotReady   18m
+```
 
 If you can bring the old primary back, do that first. KubeDB then continues without any data loss.
 
