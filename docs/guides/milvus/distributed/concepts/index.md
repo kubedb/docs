@@ -22,9 +22,8 @@ A DC-DR Milvus is one `Milvus` object on the hub with `spec.distributed: true`. 
 
 | Object (on the spoke) | Purpose |
 |---|---|
-| PetSet `<db>-<dc>` (Standalone), or one PetSet per role (Distributed) | The Milvus of that data center |
+| PetSet `<db>-<dc>` (Standalone), or one PetSet per role (Distributed) | The Milvus of that data center. The sidecar `milvus-coordinator` (in the mixcoord pod of a Distributed Milvus) opens or closes the data center for client writes, following the failover Lease |
 | PetSet `<db>-<dc>-cdc` | Milvus CDC: streams the active data center's write-ahead log to this data center |
-| PetSet `<db>-<dc>-dcdr-agent` | Opens or closes this data center for client writes, following the failover Lease |
 | Service and ServiceExport `<db>-<dc>` | This data center's Milvus, on the slice |
 | Service and ServiceExport `<db>` | The client Service: points to the active data center |
 
@@ -55,7 +54,7 @@ KubeDB writes a heartbeat into a hidden collection of the primary every pass, so
 
 Every DC-DR database follows one primary-DC Lease on the hub, `primary-dc-<group>`, its **failover scope**. Each data center's dr-controlplane agent renews the Lease while it holds it.
 
-The Milvus DC-DR agent of each data center reads the Lease holder from its cluster's marker ConfigMap. It opens its Milvus for client writes only while its own data center holds the Lease, and closes it (Milvus `forceDeny` on writing) when the Lease is elsewhere, or when it cannot tell. So at most one data center accepts client writes, even if the hub is cut off.
+The `milvus-coordinator` sidecar of each data center reads the Lease holder from its cluster's marker ConfigMap. It opens its Milvus for client writes only while its own data center holds the Lease, and closes it (Milvus `forceDeny` on writing) when the Lease is elsewhere, or when it cannot tell. So at most one data center accepts client writes, even if the hub is cut off.
 
 The orchestrator on the hub follows the Lease: when the Lease moves, it makes the new holder the replication primary.
 
@@ -73,8 +72,9 @@ Both budgets can be overridden for one event with an annotation; see [Switchover
 
 - Exactly two Member data centers (`failoverPolicy.mode: TwoDC`).
 - Milvus 2.6.16 or later (CDC switchover and force promote); tested with 2.6.27 and 3.0.0.
-- Not supported on a DC-DR Milvus yet: `spec.archiver` and `spec.init.archiver`, `spec.monitor`, `spec.tls`, `spec.halted`, virtual auth Secrets, and `disableSecurity` (CDC needs authentication).
-- MilvusOpsRequests are not covered by this release.
+- Not supported on a DC-DR Milvus yet: `spec.archiver` and `spec.init.archiver`, `spec.halted`, virtual auth Secrets, and `disableSecurity` (CDC needs authentication).
+- TLS is chosen at creation, and external mTLS is refused; see [TLS](/docs/guides/milvus/distributed/tls/index.md).
+- StorageMigration is refused, and autoscaling is not supported yet; see [Day-2 operations](/docs/guides/milvus/distributed/day-2-operations/index.md).
 - The object storage secret is copied to every spoke, because each data center's Milvus reads it.
 
 ## Next Steps

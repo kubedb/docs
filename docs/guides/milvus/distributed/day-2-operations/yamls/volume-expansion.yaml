@@ -1,0 +1,14 @@
+apiVersion: ops.kubedb.com/v1alpha1
+kind: MilvusOpsRequest
+metadata:
+  name: milvus-dcdr-volume
+  namespace: demo
+spec:
+  type: VolumeExpansion
+  databaseRef:
+    name: milvus-dcdr
+  volumeExpansion:
+    mode: Online
+    streamingnode: 20Gi
+  timeout: 30m
+  apply: IfReady

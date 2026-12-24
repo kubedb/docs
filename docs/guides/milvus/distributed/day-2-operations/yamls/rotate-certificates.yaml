@@ -1,0 +1,13 @@
+apiVersion: ops.kubedb.com/v1alpha1
+kind: MilvusOpsRequest
+metadata:
+  name: milvus-dcdr-rotate-certs
+  namespace: demo
+spec:
+  type: ReconfigureTLS
+  databaseRef:
+    name: milvus-dcdr
+  tls:
+    rotateCertificates: true
+  timeout: 30m
+  apply: IfReady

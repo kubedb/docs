@@ -1,0 +1,13 @@
+apiVersion: ops.kubedb.com/v1alpha1
+kind: MilvusOpsRequest
+metadata:
+  name: milvus-dcdr-update
+  namespace: demo
+spec:
+  type: UpdateVersion
+  databaseRef:
+    name: milvus-dcdr
+  updateVersion:
+    targetVersion: "3.0.7"
+  timeout: 30m
+  apply: IfReady

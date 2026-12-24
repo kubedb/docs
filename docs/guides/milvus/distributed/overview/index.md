@@ -35,6 +35,8 @@ KubeDB can run one Milvus in two data centers. One data center takes the writes;
 **Operate**
 
 - [Switchover and failover](/docs/guides/milvus/distributed/switchover-failover/index.md): move the writes on purpose, or survive a lost data center.
+- [Day-2 operations](/docs/guides/milvus/distributed/day-2-operations/index.md): restart, reconfigure, scale, rotate the password, update the version, expand the volumes.
+- [TLS](/docs/guides/milvus/distributed/tls/index.md) and [monitoring](/docs/guides/milvus/distributed/monitoring/index.md).
 - [Teardown](/docs/guides/milvus/distributed/teardown/index.md).
 
 ## What to expect

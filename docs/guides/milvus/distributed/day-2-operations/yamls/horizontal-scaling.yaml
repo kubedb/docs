@@ -1,0 +1,15 @@
+apiVersion: ops.kubedb.com/v1alpha1
+kind: MilvusOpsRequest
+metadata:
+  name: milvus-dcdr-hscale
+  namespace: demo
+spec:
+  type: HorizontalScaling
+  databaseRef:
+    name: milvus-dcdr
+  horizontalScaling:
+    topology:
+      querynode: 2
+      streamingnode: 2
+  timeout: 30m
+  apply: IfReady

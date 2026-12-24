@@ -1,0 +1,20 @@
+apiVersion: ops.kubedb.com/v1alpha1
+kind: MilvusOpsRequest
+metadata:
+  name: milvus-dcdr-vscale
+  namespace: demo
+spec:
+  type: VerticalScaling
+  databaseRef:
+    name: milvus-dcdr
+  verticalScaling:
+    mode: Restart
+    querynode:
+      resources:
+        requests:
+          cpu: "1"
+          memory: 2Gi
+        limits:
+          memory: 2Gi
+  timeout: 30m
+  apply: IfReady
