@@ -1,0 +1,31 @@
+apiVersion: kubedb.com/v1alpha2
+kind: DB2
+metadata:
+  name: db2-hadr
+  namespace: demo
+spec:
+  version: "11.5.8.0"
+  replicas: 2
+  hadr:
+    databases:
+      - name: TESTDB
+      - name: SALES
+    syncMode: NEARSYNC
+    timeoutSeconds: 60
+    peerWindowSeconds: 120
+  storageType: Durable
+  storage:
+    accessModes:
+      - ReadWriteOnce
+    resources:
+      requests:
+        storage: 10Gi
+  podTemplate:
+    spec:
+      containers:
+        - name: db2
+          resources:
+            requests:
+              cpu: 500m
+              memory: 3Gi
+  deletionPolicy: WipeOut
