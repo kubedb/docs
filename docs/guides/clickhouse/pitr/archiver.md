@@ -651,9 +651,6 @@ spec:
       fullDBRepository:
         name: sample-clickhouse-full
         namespace: demo
-      manifestRepository:
-        name: sample-clickhouse-manifest
-        namespace: demo
       recoveryTimestamp: "2026-11-29T09:32:40Z"
   version: 25.7.1
   clusterTopology:
@@ -703,7 +700,7 @@ spec:
 Here,
 - `spec.init.archiver.fullDBRepository` refers to the `Repository` created by the `ClickHouseArchiver` (named `<ClickHouse-name>-full` by convention, i.e. `sample-clickhouse-full`).
 - `spec.init.archiver.recoveryTimestamp` specifies the point in time to recover to. KubeDB will restore the latest full backup taken before this timestamp together with the latest incremental backup taken before it.
-- `spec.init.archiver.manifestRepository` refers to the manifest `Repository` created by the `ClickHouseArchiver` (named `<ClickHouse-name>-manifest` by convention, i.e. `sample-clickhouse-manifest`). KubeDB restores the auth secret from the latest manifest snapshot taken at or before `recoveryTimestamp`, so the restored database uses the same credentials as the original. If `manifestRepository` is not set, the manifests are restored from the full backup snapshot in `fullDBRepository` instead.
+- `spec.init.archiver.manifestRepository` is not set. Every full backup also stores the manifests in its snapshot, so KubeDB restores the auth secret from the full backup snapshot in `fullDBRepository` (the latest one taken at or before `recoveryTimestamp`), and the restored database uses the same credentials as the original. Set `manifestRepository` (here, `sample-clickhouse-manifest`) only if you want the manifests from the separate manifest backups instead.
 - `spec.init.archiver.encryptionSecret` refers to the same encryption secret used by the `ClickHouseArchiver`.
 
 ```bash
@@ -727,7 +724,7 @@ restored-clickhouse-pitr-manifest-restorer-66hzf                  0/1     Comple
 ```
 
 Here,
-- Pod `restored-clickhouse-pitr-manifest-restorer-*` restores the manifests (the auth secret) from the `sample-clickhouse-manifest` repository.
+- Pod `restored-clickhouse-pitr-manifest-restorer-*` restores the manifests (the auth secret) from the full backup snapshot in the `sample-clickhouse-full` repository.
 - Pod `restored-clickhouse-pitr-inc-backup-restorer-*` restores the latest full backup taken before `recoveryTimestamp` together with the latest incremental backup taken before `recoveryTimestamp`.
 
 > Note: Restore process works sequentially. Manifest Restore --> Full-backup + Incremental Restore.
@@ -736,16 +733,16 @@ Let's watch the underlying `RestoreSession` objects,
 
 ```bash
 $ kubectl get restoresession -n demo
-NAME                                           REPOSITORY                   PHASE       DURATION   AGE
-restored-clickhouse-pitr-inc-backup-restorer   sample-clickhouse-full       Succeeded   1m55s      117s
-restored-clickhouse-pitr-manifest-restorer     sample-clickhouse-manifest   Succeeded   7s         3m16s
+NAME                                           REPOSITORY               PHASE       DURATION   AGE
+restored-clickhouse-pitr-inc-backup-restorer   sample-clickhouse-full   Succeeded   1m55s      117s
+restored-clickhouse-pitr-manifest-restorer     sample-clickhouse-full   Succeeded   7s         3m16s
 ```
 
-The manifest restorer read from `sample-clickhouse-manifest`. It used the manifest snapshot `sample-clickhouse-manifest-sampliver-manifest-backup-1795944600` (taken at `09:30:00Z`), the latest one before our recovery timestamp `09:32:40Z`,
+The manifest restorer read from `sample-clickhouse-full`. It used only the `manifest` component of the full backup snapshot `sample-clickhouse-full-sample-clarchiver-full-backup-1795944600` (taken at `09:30:01Z`), the latest one before our recovery timestamp `09:32:40Z`,
 
 ```bash
-$ kubectl get restoresession -n demo restored-clickhouse-pitr-manifest-restorer -o jsonpath='{.spec.dataSource.snapshot}'
-sample-clickhouse-manifest-sampliver-manifest-backup-1795944600⏎
+$ kubectl get restoresession -n demo restored-clickhouse-pitr-manifest-restorer -o jsonpath='{.spec.dataSource.snapshot} {.spec.dataSource.components}'
+sample-clickhouse-full-sample-clarchiver-full-backup-1795944600 ["manifest"]⏎
 ```
 
 You can also see which backups were picked in the logs of the incremental restorer pod,
