@@ -49,6 +49,7 @@ apiVersion: cert-manager.io/v1
 kind: Issuer
 metadata:
   name: mssql-pa-source-ca-selfsigned
+  namespace: demo
 spec:
   selfSigned: {}
 ---
@@ -56,6 +57,7 @@ apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
   name: mssql-pa-source-ca
+  namespace: demo
 spec:
   isCA: true
   commonName: mssql-pa-source-ca
@@ -72,6 +74,7 @@ apiVersion: cert-manager.io/v1
 kind: Issuer
 metadata:
   name: mssql-pa-source-ca
+  namespace: demo
 spec:
   ca:
     secretName: mssql-pa-source-ca

@@ -24,7 +24,7 @@ Each `postActions` entry creates a Job in the target namespace. This tutorial us
 
 - Read the [branching overview](/docs/operatormanual/branching/overview.md).
 - Complete [Courier setup](/docs/operatormanual/branching/setup.md#single-cluster-installation), including KubeDB and the Branch CRD. Use branching-capable Courier, provisioner, and database images.
-- Ensure `Neo4jVersion` `2025.12.1` is available in your installed catalog.
+- Ensure `Neo4jVersion` `2026.08.1` is available in your installed catalog.
 - Use Ceph RBD storage with copy-on-write cloning, compatible VolumeSnapshot and VolumeGroupSnapshot classes, and the corresponding CSI APIs, controllers, and driver support.
 - Review the [snapshot requirements](/docs/operatormanual/branching/snapshots.md). Your account must be able to create databases and Branches, read auth Secrets, inspect snapshots and Jobs, and open pod shells.
 - Allow capacity for three source and three target database pods, each requesting 2Gi of memory, plus operators and action Jobs.
@@ -47,7 +47,7 @@ metadata:
   name: neo4j-pa-source
   namespace: demo
 spec:
-  version: 2025.12.1
+  version: 2026.08.1
   replicas: 3
   podTemplate:
     spec:
@@ -178,7 +178,7 @@ spec:
       limits:
         memory: 2Gi
   postActions:
-  - image: neo4j:2025.12.1
+  - image: neo4j:2026.08.1
     jobDefaults:
       imagePullPolicy: IfNotPresent
       backoffLimit: 3

@@ -54,6 +54,7 @@ apiVersion: cert-manager.io/v1
 kind: Issuer
 metadata:
   name: mssql-refresh-source-ca-selfsigned
+  namespace: demo
 spec:
   selfSigned: {}
 ---
@@ -61,6 +62,7 @@ apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
   name: mssql-refresh-source-ca
+  namespace: demo
 spec:
   isCA: true
   commonName: mssql-refresh-source-ca
@@ -77,6 +79,7 @@ apiVersion: cert-manager.io/v1
 kind: Issuer
 metadata:
   name: mssql-refresh-source-ca
+  namespace: demo
 spec:
   ca:
     secretName: mssql-refresh-source-ca
