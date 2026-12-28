@@ -287,6 +287,8 @@ The CDC pods get the new version first, because a newer Milvus can refuse the re
 
 > **Warning:** The update never goes back to the old version. If a pod does not start with the new version, the request fails and the database keeps the new version in its spec. Fix the cause, then apply an `UpdateVersion` to the same version to finish it.
 
+If the request keeps waiting on `the replication lag is ..., over the budget`, look at the lag in `status.disasterRecovery`. A lag that shrinks only needs time. One that keeps growing means that the standby no longer follows: [rebuild it](/docs/guides/milvus/distributed/switchover-failover/index.md#rebuild-a-standby-on-request), then apply the `UpdateVersion` again to finish it.
+
 ## VolumeExpansion
 
 The volumes grow while the pods run, in the standby data center first. The StorageClass of both data centers must allow volume expansion. Mode `Offline` is refused.

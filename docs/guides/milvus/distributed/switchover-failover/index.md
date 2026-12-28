@@ -213,6 +213,18 @@ $ kubectl --kubeconfig $HUB -n demo annotate milvus milvus-dcdr dr.kubedb.com/ac
 
 To keep a data center from being rebuilt for now, for example to inspect its data first, set `dr.kubedb.com/rebuild-hold=<dc>` (or `true` for any data center); remove it to let the rebuild start.
 
+### Rebuild a standby on request
+
+A standby can stop following the active data center for good, for example when Milvus itself refuses the replicated writes. The signs are a lag that keeps growing in `status.disasterRecovery` while every pod is healthy, and that does not shrink after the standby's pods restart. Ask KubeDB to rebuild that data center:
+
+```bash
+$ kubectl --kubeconfig $HUB -n demo annotate milvus milvus-dcdr dr.kubedb.com/reseed=spoke-1
+```
+
+It runs the steps above: the standby's data is wiped and seeded again from the active data center, which keeps serving reads and writes. Until it is done, `protected` is `false`, so do not start a switchover. `dr.kubedb.com/rebuild-hold` still applies. KubeDB removes the annotation when the rebuild is complete, and it ignores and removes a value that does not name a standby, so the active data center is never wiped this way.
+
+Observed with Milvus 3.0.7 and a standby that had missed 4076 of 7289 writes: the rebuild took 7 minutes and the database was protected again after 9; both data centers then had all 7289.
+
 Observed after the handoff above, when the meta etcd of `spoke-2` was started again at 08:52:11. The gate held: `spoke-2` had acknowledged a write at 08:47:19 that `spoke-1` never received. Once accepted:
 
 | Time | Status |

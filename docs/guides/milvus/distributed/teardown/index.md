@@ -52,6 +52,8 @@ $ for k in $S1 $S2; do kubectl --kubeconfig $k -n demo get pods,pvc,svc,servicee
 
 Every command must print nothing.
 
+The Lease `primary-dc-<failover group>` in the namespace `dc-failover` of the hub, and the ConfigMap of the same name on the spokes, belong to the DR control plane, not to the Milvus. They stay after the Milvus is deleted.
+
 ## Clean the meta etcds and the object storage
 
 A new Milvus must start on an empty etcd and an empty object storage path; otherwise it starts on the old metadata, or KubeDB refuses the used path. To use them again, delete the old data.
