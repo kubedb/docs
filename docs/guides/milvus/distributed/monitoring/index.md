@@ -54,6 +54,18 @@ Only the CDC pod of the active data center reports them.
 
 > **Note:** The lag stays 0 while nothing is written, even when the standby is away. Always watch the streams too.
 
+## Alerts
+
+The `milvus-alerts` chart has three replication alerts for a DC-DR Milvus. They are off by default; turn them on with `--set form.alert.groups.dcdr.enabled=warning`:
+
+| Alert | Fires when, for 5 minutes |
+|---|---|
+| `MilvusReplicationDisconnected` | the CDC of the active data center has streams that are not connected to the standby |
+| `MilvusReplicationLagHigh` | the standby is more than 30 seconds behind; set `form.alert.groups.dcdr.rules.milvusReplicationLagHigh.val` to your `maxFailoverLagSeconds` |
+| `MilvusReplicationMetricsMissing` | no CDC pod reports replication, so the other two cannot fire |
+
+Prometheus sets no `pod` label on the metrics of a DC-DR Milvus. In your own rules, select the database with `job="<name>-stats"`, for example `job="milvus-dcdr-stats"`.
+
 ## Next Steps
 
 - [Switchover and failover](/docs/guides/milvus/distributed/switchover-failover/index.md).
