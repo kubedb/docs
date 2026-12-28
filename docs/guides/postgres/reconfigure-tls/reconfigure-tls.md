@@ -325,6 +325,7 @@ Here,
 - `spec.type` specifies that we are performing `ReconfigureTLS` on our database.
 - `spec.tls.issuerRef` specifies the issuer name, kind and api group.
 - `spec.tls.certificates` specifies the certificates.
+- `spec.tls.clientAuthMode: cert` replaces password authentication with client certificate authentication for remote connections. A password is not required in addition to the client certificate.
 
 Let's create the `PostgresOpsRequest` CR we have shown above,
 
