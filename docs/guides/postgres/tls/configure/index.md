@@ -248,6 +248,51 @@ Either provide the file or change sslmode to disable server certificate verifica
 
 From the above output, you can see that only using ca certificate we can access the database securely, otherwise, it ask for the ca verification. Our client certificate is stored in `ls /tls/certs/client` directory.
 
+## gRPC Certificates
+
+In a TLS enabled cluster, the `pg-coordinator` sidecars talk to each other over gRPC with their own certificates. By default KubeDB signs them with a self-signed CA it creates for each database, and they are valid for 5 years. `.spec.tls.issuerRef` does not change them.
+
+You can set their lifetime, or use your own CA, with the `grpc-ca`, `grpc-server` and `grpc-client` entries of `.spec.tls.certificates`:
+
+```yaml
+spec:
+  tls:
+    issuerRef:
+      apiGroup: cert-manager.io
+      kind: Issuer
+      name: pg-ca-issuer
+    certificates:
+    - alias: grpc-ca
+      issuerRef:
+        apiGroup: cert-manager.io
+        kind: Issuer
+        name: my-grpc-ca-issuer
+    - alias: grpc-server
+      duration: 8760h
+    - alias: grpc-client
+      duration: 8760h
+```
+
+- `issuerRef` can only be set on `grpc-ca`, so that both certificates share one CA. The issuer must put `ca.crt` in the Secrets it issues, as a cert-manager CA issuer does.
+- Without your own CA, `duration` and `renewBefore` can be set on all three entries, and the server and client certificates can't outlive the CA. With your own CA, set them only on `grpc-server` and `grpc-client`.
+- To change these settings on a running database, or to rotate the certificates, use a `ReconfigureTLS` `PostgresOpsRequest`. `rotateGrpcCertificates: true` renews the server and client certificates and keeps the CA.
+
+```yaml
+apiVersion: ops.kubedb.com/v1alpha1
+kind: PostgresOpsRequest
+metadata:
+  name: rotate-grpc-certs
+  namespace: demo
+spec:
+  type: ReconfigureTLS
+  databaseRef:
+    name: pg
+  tls:
+    rotateGrpcCertificates: true
+```
+
+> A `pg-coordinator` older than this feature reads the certificates only when it starts. With such a version, don't change the gRPC CA of a running cluster, because restarted and not yet restarted pods stop trusting each other.
+
 ## Cleaning up
 
 To clean up the Kubernetes resources created by this tutorial, run:
