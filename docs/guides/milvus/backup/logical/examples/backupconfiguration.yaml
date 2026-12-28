@@ -1,14 +1,14 @@
 apiVersion: core.kubestash.com/v1alpha1
 kind: BackupConfiguration
 metadata:
-  name: milvus-logical-backup
+  name: sample-milvus-backup
   namespace: demo
 spec:
   target:
     apiGroup: kubedb.com
     kind: Milvus
     namespace: demo
-    name: milvus
+    name: sample-milvus
   backends:
     - name: s3-backend
       storageRef:
@@ -18,20 +18,16 @@ spec:
         name: demo-retention
         namespace: demo
   sessions:
-    - name: daily
+    - name: frequent-backup
       scheduler:
-        schedule: "0 1 * * *"
+        schedule: "*/5 * * * *"
         jobTemplate:
           backoffLimit: 1
       repositories:
-        - name: milvus-logical-repo
+        - name: s3-milvus-repo
           backend: s3-backend
-          directory: /milvus/logical
+          directory: /milvus
       addon:
         name: milvus-addon
         tasks:
           - name: logical-backup
-            params:
-              # empty backs up every collection; otherwise comma-separated <db>.<collection>
-              collections: ""
-              backupTimeout: "6h"

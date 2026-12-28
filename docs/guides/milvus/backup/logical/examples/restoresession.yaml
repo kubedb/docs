@@ -1,21 +1,20 @@
 apiVersion: core.kubestash.com/v1alpha1
 kind: RestoreSession
 metadata:
-  name: milvus-restore-in-place
+  name: sample-milvus-restore
   namespace: demo
 spec:
   target:
     apiGroup: kubedb.com
     kind: Milvus
     namespace: demo
-    name: milvus
+    name: restored-milvus
   dataSource:
-    repository: milvus-logical-repo
+    repository: s3-milvus-repo
     snapshot: latest
   addon:
     name: milvus-addon
     tasks:
       - name: logical-backup-restore
         params:
-          collections: "default.products"
           inPlaceRestore: "true"
