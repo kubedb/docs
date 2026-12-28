@@ -1,0 +1,13 @@
+apiVersion: ops.kubedb.com/v1alpha1
+kind: PostgresOpsRequest
+metadata:
+  name: pg-docs-remove-config
+  namespace: demo
+spec:
+  type: Reconfigure
+  databaseRef:
+    name: pg-docs
+  timeout: 30m
+  apply: IfReady
+  configuration:
+    removeCustomConfig: true

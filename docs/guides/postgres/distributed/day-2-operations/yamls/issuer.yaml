@@ -1,0 +1,8 @@
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: pg-docs-ca-issuer
+  namespace: demo
+spec:
+  ca:
+    secretName: pg-docs-ca
