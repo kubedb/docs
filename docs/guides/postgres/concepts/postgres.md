@@ -203,6 +203,10 @@ metadata:
 type: Opaque
 ```
 
+### spec.clientAuthMode
+
+`spec.clientAuthMode: cert` replaces password authentication with client certificate authentication for remote connections. A password is not required in addition to the client certificate.
+
 ### spec.storageType
 
 `spec.storageType` is an optional field that specifies the type of storage to use for database. It can be either `Durable` or `Ephemeral`. The default value of this field is `Durable`. If `Ephemeral` is used then KubeDB will create Postgres database using [emptyDir](https://kubernetes.io/docs/concepts/storage/volumes/#emptydir) volume. In this case, you don't have to specify `spec.storage` field.
