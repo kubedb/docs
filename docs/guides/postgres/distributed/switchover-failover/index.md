@@ -280,7 +280,7 @@ spec:
     bestEffortCrossDCLagBytesForFailover: 1048576
 ```
 
-- Unset (the default), nothing is enforced. `0` demands a fully caught-up survivor.
+- Unset (the default), this budget is not enforced, but the high-water check below still applies. `0` demands a fully caught-up survivor.
 - The figure is close to exact when the active data center is really lost. During a network partition where the old primary keeps running, it can be understated, so treat it as a budget, not a guarantee. Only synchronous replication bounds data loss.
 - While a promotion is held, the database shows `protected: false` with a `protectionMessage`, the condition `DCDRPromotionStalled`, and the coordinator in the surviving data center logs how far behind it is, for example `10453120 bytes behind the last known primary position, over the 1048576 byte budget`.
 
@@ -291,6 +291,16 @@ $ kubectl --kubeconfig $HUB -n demo annotate pg pg-docs dr.kubedb.com/accept-fai
 ```
 
 The orchestrator removes the annotation once the failover it allowed has completed, so it never authorizes a later, unrelated loss.
+
+#### The high-water check
+
+The budget above is measured by the surviving data center itself, from the last WAL position it heard from the primary. A survivor whose Postgres was down, or that was cut off for a while, heard nothing new, so its own view can make it look almost caught up when it is not. The high-water check closes that gap:
+
+- Every 5 seconds, the active primary reports its WAL position, system identifier and timeline. The dr-controlplane agents carry the report on the primary-DC Lease to every data center.
+- Before a promotion that moves the database to another data center, the survivor compares its own end of WAL with the last report. It refuses to promote when the gap is larger than the budget, or when the report belongs to a different database lineage (another system identifier).
+- The budget is `bestEffortCrossDCLagBytesForFailover` when it is set, otherwise 16 MiB.
+- A refused promotion looks the same as a held budget: `DCDRPromotionStalled`, `protected: false`, and the same `accept-failover-data-loss` annotation releases it.
+- It is best effort. Writes made after the last report, up to about 15 seconds, are not counted.
 
 ## Failback
 
@@ -368,7 +378,10 @@ Conditions on the Postgres object:
 | Condition | Meaning |
 |---|---|
 | `DCDRFailoverScopeShared` | `True` when other databases share the failover scope; the message names them. |
-| `DCDRPromotionStalled` | A cross-DC promotion is held, for example by the data-loss budget. |
+| `DCDRPromotionStalled` | A cross-DC promotion is held, for example by the data-loss budget or the high-water check. |
+| `DCDRWaitingForInitialActiveDC` | A new database waits for its `initialActiveDC` data center, which has not taken the Lease. |
+| `DCDRInitialActiveDCIgnored` | The database joined an active failover group whose active data center differs from its `initialActiveDC`. |
+| `DCDRBootstrapRefused` | A data center refused to run `initdb` because the database was already initialized, or it is not the initial data center. |
 | `ForceFailOverRetryCapReached` | Repeated `ForceFailOver` attempts failed and the orchestrator stopped creating new ones. Fix the cause shown in the failed `<db>-dcdr-failover-*` PostgresOpsRequests, then delete them to reset the count. |
 
 ## Cleaning up
