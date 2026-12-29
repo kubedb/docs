@@ -91,6 +91,26 @@ spec:
 - `failoverPolicy.mode: TwoDC` requires exactly two Members and at least one Arbiter or Witness. This is not checked when you create the PlacementPolicy, only when KubeDB creates the database's per data center PetSets, so a policy that breaks it is accepted and shows up later as a database that does not get provisioned. Check the rules before you apply it.
 - `failoverPolicy.failoverGroupRef.name` selects the Lease `primary-dc-pg-docs`. Without it, the database follows the shared Lease `primary-dc`.
 - `slice` names the KubeSlice project namespace and slice.
+- `failoverPolicy.initialActiveDC` (optional) names the Member data center where the database starts. See [Choose the first active data center](#choose-the-first-active-data-center).
+
+#### Choose the first active data center
+
+By default, the first active data center is whichever Member's agent takes the new Lease first. To choose it, set `initialActiveDC` to one of the Members:
+
+```yaml
+    failoverPolicy:
+      mode: TwoDC
+      initialActiveDC: spoke-1
+      failoverGroupRef:
+        name: pg-docs
+```
+
+- The value must be a `distributionRules[].clusterName` whose role is `Member`. An Arbiter, a Witness or an unknown name is rejected, and the field cannot be changed once it is set.
+- Only that data center takes the Lease and runs `initdb`. The other data center copies the data from it.
+- If the chosen data center is down when you create the database, the database waits and shows the condition `DCDRWaitingForInitialActiveDC`. It does not start in the other data center by itself. To start it elsewhere, use `dc-dr initial-dc --group <group> --to <dc>` before the first bootstrap.
+- The choice applies to the first start only. Once the database has a copy in both data centers (`protected: true`), failover works as usual, and the database does not move back to the initial data center.
+- If the failover group is already active, a new database in it starts in the current active data center. When its PlacementPolicy asks for another one, KubeDB sets the condition `DCDRInitialActiveDCIgnored`.
+- Even without `initialActiveDC`, a data center never runs `initdb` for a database that was already initialized in the other one; it waits and reports `DCDRBootstrapRefused`. A spoke ConfigMap `accept-initdb-<namespace>-<db>` in `dc-failover` overrides this, for when the only copy is gone and you want to start empty.
 
 > **Important:** Create one PlacementPolicy, and one FailoverGroup, per DC-DR database; never let two databases reference the same PlacementPolicy. KubeDB derives the per data center policies `<policy>-<dc>` from it and stamps them with the database that owns them, deletes them when that database is deleted, and rewrites the policy's `replicaIndices` when the database is scaled horizontally. A policy shared by two databases would have its per data center policies taken over by whichever database reconciled last, deleted under the other database when one of them is deleted, and its topology reshaped by the other database's scaling. A shared policy also shares its `failoverGroupRef`, so both databases would always fail over together.
 
@@ -195,7 +215,7 @@ The database is ready for use when:
 - every data center, the Arbiter included, is `healthy`;
 - exactly one data center is `writable`.
 
-The first active data center is whichever Member's agent acquired the new Lease first; here it is `spoke-2`. The full status:
+Without `initialActiveDC`, the first active data center is whichever Member's agent acquired the new Lease first; here it is `spoke-2`. The full status:
 
 ```bash
 $ kubectl --kubeconfig $HUB -n demo get pg pg-docs -o jsonpath='{.status.disasterRecovery}' | python3 -m json.tool
