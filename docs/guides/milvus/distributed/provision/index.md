@@ -42,13 +42,13 @@ The rest of the page is the same for all four.
 export HUB=~/dcdr/hub.kubeconfig S1=~/dcdr/spoke-1.kubeconfig S2=~/dcdr/spoke-2.kubeconfig
 ```
 
-Pick a `MilvusVersion` from the KubeDB catalog. DC-DR needs Milvus `2.6.16` or later, including `3.0.0`; this guide uses `2.6.27`:
+Pick a `MilvusVersion` from the KubeDB catalog. DC-DR needs Milvus `3.0.4` or later; this guide uses `3.0.7`:
 
 ```bash
-$ kubectl --kubeconfig $HUB get milvusversion 2.6.27
+$ kubectl --kubeconfig $HUB get milvusversion 3.0.7
 ```
 
-> **Note:** The steps are the same for Milvus `3.0.0`; set `version: "3.0.0"` in the Milvus object. KubeDB sets `dataCoord.import.enableL0Import: true` in every data center, because the rebuild seeds the old primary by bulk importing a backup that includes delete (L0) segments, and Milvus 3.0 turns L0 import off by default. A value for it in `spec.configuration` is ignored.
+> **Note:** KubeDB sets `dataCoord.import.enableL0Import: true` in every data center, because the rebuild seeds the old primary by bulk importing a backup that includes delete (L0) segments, and Milvus 3.0 turns L0 import off by default. A value for it in `spec.configuration` is ignored.
 
 ## Step 1: Create the failover group and the PlacementPolicy
 
@@ -187,7 +187,7 @@ metadata:
   name: milvus-dcdr
   namespace: demo
 spec:
-  version: "2.6.27"
+  version: "3.0.7"
   distributed: true
   topology:
     mode: Standalone
@@ -288,14 +288,14 @@ $ kubectl --kubeconfig $HUB apply -f https://github.com/kubedb/docs/raw/{{< para
 milvus.kubedb.com/milvus-dcdr created
 ```
 
-The webhook refuses, among others: a data center without its own etcd, two data centers on the same etcd, a data center with neither its own nor a shared object storage, a `spec.objectStorage` that no data center uses, two data centers on the same object storage secret, and a Milvus older than `2.6.16`.
+The webhook refuses, among others: a data center without its own etcd, two data centers on the same etcd, a data center with neither its own nor a shared object storage, a `spec.objectStorage` that no data center uses, two data centers on the same object storage secret, and a Milvus older than `3.0.4`.
 
 ## Step 5: Wait for Ready, Steady and protected
 
 ```bash
 $ kubectl --kubeconfig $HUB -n demo get milvus milvus-dcdr -w
 NAME          VERSION   STATUS   AGE
-milvus-dcdr   2.6.27    Ready    2m6s
+milvus-dcdr   3.0.7     Ready    2m6s
 ```
 
 `Ready` alone is not enough for a DC-DR database. Check the DC-DR status as well:

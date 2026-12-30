@@ -263,6 +263,8 @@ Enabling TLS, removing it, or changing its mode or issuer is refused: the data c
 
 Only an update to a newer patch version is supported, for example `3.0.0` to `3.0.7`: the data centers replicate between the two versions during the update.
 
+> **Note:** If the database was created on Milvus 2.6.x or 3.0.0 to 3.0.3, its standby may already have lost a transaction, and an update does not repair that. Update a 3.0.x database to 3.0.4 or later, then [rebuild the standby](/docs/guides/milvus/distributed/switchover-failover/index.md#rebuild-a-standby-on-request) once.
+
 ```yaml
 apiVersion: ops.kubedb.com/v1alpha1
 kind: MilvusOpsRequest

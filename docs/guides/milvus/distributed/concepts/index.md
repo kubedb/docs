@@ -71,7 +71,7 @@ Both budgets can be overridden for one event with an annotation; see [Switchover
 ## Limitations
 
 - Exactly two Member data centers (`failoverPolicy.mode: TwoDC`).
-- Milvus 2.6.16 or later (CDC switchover and force promote); tested with 2.6.27 and 3.0.0.
+- Milvus 3.0.4 or later; tested with 3.0.7. Milvus 2.6.x and 3.0.0 to 3.0.3 can lose a replicated transaction in the standby data center without an error, after which the standby refuses all writes once it restarts, so the webhook refuses them for a new DC-DR database.
 - Not supported on a DC-DR Milvus yet: `spec.archiver` and `spec.init.archiver`, `spec.halted`, virtual auth Secrets, and `disableSecurity` (CDC needs authentication).
 - TLS is chosen at creation, and external mTLS is refused; see [TLS](/docs/guides/milvus/distributed/tls/index.md).
 - StorageMigration is refused, and autoscaling is not supported yet; see [Day-2 operations](/docs/guides/milvus/distributed/day-2-operations/index.md).

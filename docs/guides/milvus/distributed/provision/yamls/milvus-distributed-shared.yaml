@@ -4,7 +4,7 @@ metadata:
   name: milvus-dcdr
   namespace: demo
 spec:
-  version: "2.6.27"
+  version: "3.0.7"
   distributed: true
   storageType: Durable
   topology:
