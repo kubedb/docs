@@ -81,7 +81,7 @@ We are now ready to apply the `RedisOpsRequest` CR to update this database.
 
 ### Update Redis Version
 
-Here, we are going to update `Redis` standalone from `7.4.6` to `8.2.2`.
+Here, we are going to update `Redis` standalone from `7.4.6` to `8.2.13`.
 
 #### Create RedisOpsRequest:
 
@@ -98,14 +98,14 @@ spec:
   databaseRef:
     name: redis-quickstart
   updateVersion:
-    targetVersion: 8.2.2
+    targetVersion: 8.2.13
 ```
 
 Here,
 
 - `spec.databaseRef.name` specifies that we are performing operation on `redis-quickstart` Redis database.
 - `spec.type` specifies that we are going to perform `UpdateVersion` on our database.
-- `spec.updateVersion.targetVersion` specifies the expected version of the database `8.2.2`.
+- `spec.updateVersion.targetVersion` specifies the expected version of the database `8.2.13`.
 
 Let's create the `RedisOpsRequest` CR we have shown above,
 

@@ -31,7 +31,7 @@ metadata:
 spec:
   autoOps:
     disabled: true
-  version: "8.0.17"
+  version: "9.0.8"
   replicas: 3
   authSecret:
     kind: Secret
@@ -442,7 +442,7 @@ metadata:
   name: mgo1
   namespace: demo
 spec:
-  version: "8.0.17"
+  version: "9.0.8"
   init:
     script:
       configMap:

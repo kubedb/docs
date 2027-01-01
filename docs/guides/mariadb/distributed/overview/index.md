@@ -749,7 +749,7 @@ spec:
       requests:
         storage: 500Mi
   storageType: Durable
-  version: 12.3.2
+  version: 13.1.2
   podTemplate:
     spec:
       podPlacementPolicy:

@@ -148,7 +148,7 @@ metadata:
   name: druid-cluster-tls
   namespace: demo
 spec:
-  version: 36.0.0
+  version: 39.0.0
   enableSSL: true
   tls:
     issuerRef:
@@ -179,11 +179,11 @@ $ kubectl get druid -n demo -w
 
 Every 2.0s: kubectl get druid -n demo                                                                                                                          aadee: Fri Sep  6 12:34:51 2024
 NAME                TYPE                  VERSION   STATUS          AGE
-druid-cluster-tls   kubedb.com/v1alpha2   36.0.0    Ready           20s
-druid-cluster-tls   kubedb.com/v1alpha2   36.0.0    Provisioning    1m
+druid-cluster-tls   kubedb.com/v1alpha2   39.0.0    Ready           20s
+druid-cluster-tls   kubedb.com/v1alpha2   39.0.0    Provisioning    1m
 ...
 ...
-druid-cluster-tls   kubedb.com/v1alpha2   36.0.0    Ready           38m
+druid-cluster-tls   kubedb.com/v1alpha2   39.0.0    Ready           38m
 ```
 
 ### Verify TLS/SSL in Druid Cluster

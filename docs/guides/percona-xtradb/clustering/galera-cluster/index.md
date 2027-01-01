@@ -46,7 +46,7 @@ metadata:
   name: sample-pxc
   namespace: demo
 spec:
-  version: "8.4.3"
+  version: "9.7.2"
   replicas: 3
   storageType: Durable
   storage:
@@ -78,7 +78,7 @@ kind: PerconaXtraDB
 metadata:
   annotations:
     kubectl.kubernetes.io/last-applied-configuration: |
-      {"apiVersion":"kubedb.com/v1","kind":"PerconaXtraDB","metadata":{"annotations":{},"name":"sample-pxc","namespace":"demo"},"spec":{"replicas":3,"storage":{"accessModes":["ReadWriteOnce"],"resources":{"requests":{"storage":"1Gi"}},"storageClassName":"standard"},"storageType":"Durable","deletionPolicy":"WipeOut","version":"8.4.3"}}
+      {"apiVersion":"kubedb.com/v1","kind":"PerconaXtraDB","metadata":{"annotations":{},"name":"sample-pxc","namespace":"demo"},"spec":{"replicas":3,"storage":{"accessModes":["ReadWriteOnce"],"resources":{"requests":{"storage":"1Gi"}},"storageClassName":"standard"},"storageType":"Durable","deletionPolicy":"WipeOut","version":"9.7.2"}}
   creationTimestamp: "2022-12-20T05:15:56Z"
   finalizers:
   - kubedb.com
@@ -128,7 +128,7 @@ spec:
     replicationUserSecret:
       name: sample-pxc-replication
   deletionPolicy: WipeOut
-  version: 8.4.3
+  version: 9.7.2
 status:
   conditions:
   - lastTransitionTime: "2022-12-20T05:15:56Z"

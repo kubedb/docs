@@ -52,7 +52,7 @@ spec:
     resources:
       requests:
         storage: 1Gi
-  version: "18.3"
+  version: "19.0"
 ```
 
 Let's create the `Postgres` CR we have shown above,

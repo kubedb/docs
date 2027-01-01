@@ -4,7 +4,7 @@ metadata:
   name: another-perconaxtradb
   namespace: demo
 spec:
-  version: "8.4.3"
+  version: "9.7.2"
   storageType: Durable
   podTemplate:
     spec:

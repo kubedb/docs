@@ -14,4 +14,4 @@ spec:
     resources:
       requests:
         storage: 1Gi
-  version: "18.3"
+  version: "19.0"

@@ -55,7 +55,7 @@ longhorn (default)   kubernetes.io/gce-pd   Delete          Immediate           
 
 We can see from the output the `longhorn` storage class has `ALLOWVOLUMEEXPANSION` field as true. So, this storage class supports volume expansion. We can use it.
 
-Now, we are going to deploy a `MongoDB` replicaSet database with version `8.0.17`.
+Now, we are going to deploy a `MongoDB` replicaSet database with version `9.0.8`.
 
 ### Deploy MongoDB
 
@@ -68,7 +68,7 @@ metadata:
   name: mg-replicaset
   namespace: demo
 spec:
-  version: "8.0.17"
+  version: "9.0.8"
   replicaSet: 
     name: "replicaset"
   replicas: 3

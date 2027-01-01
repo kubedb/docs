@@ -118,7 +118,7 @@ We are now ready to apply the `ClickHouseOpsRequest` CR to update.
 
 ### update ClickHouse Version
 
-Here, we are going to update `ClickHouse` from `25.12.3` to `26.2.6`.
+Here, we are going to update `ClickHouse` from `25.12.3` to `26.8.57`.
 
 #### Create ClickHouseOpsRequest:
 
@@ -135,7 +135,7 @@ spec:
   databaseRef:
     name: clickhouse-prod
   updateVersion:
-    targetVersion: 26.2.6
+    targetVersion: 26.8.57
   timeout: 5m
   apply: IfReady
 ```
@@ -144,7 +144,7 @@ Here,
 
 - `spec.databaseRef.name` specifies that we are performing operation on `clickhouse-prod` ClickHouse.
 - `spec.type` specifies that we are going to perform `UpdateVersion` on our database.
-- `spec.updateVersion.targetVersion` specifies the expected version of the database `26.2.6`.
+- `spec.updateVersion.targetVersion` specifies the expected version of the database `26.8.57`.
 
 Let's create the `ClickHouseOpsRequest` CR we have shown above,
 

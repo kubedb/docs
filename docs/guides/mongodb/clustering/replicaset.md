@@ -48,7 +48,7 @@ metadata:
   name: mgo-replicaset
   namespace: demo
 spec:
-  version: "8.0.17"
+  version: "9.0.8"
   replicas: 3
   replicaSet:
     name: rs0
@@ -315,7 +315,7 @@ spec:
   storageEngine: wiredTiger
   storageType: Durable
   deletionPolicy: Delete
-  version: "8.0.17"
+  version: "9.0.8"
 status:
   conditions:
     - lastTransitionTime: "2021-02-11T04:29:29Z"

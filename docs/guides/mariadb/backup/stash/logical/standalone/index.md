@@ -54,7 +54,7 @@ metadata:
   name: sample-mariadb
   namespace: demo
 spec:
-  version: "12.3.2"
+  version: "13.1.2"
   replicas: 1
   storageType: Durable
   storage:
@@ -208,7 +208,7 @@ You don't need to worry about appbindings if you are using KubeDB. It creates an
 ```bash
 $ kubectl get appbinding -n demo 
 NAME             TYPE                 VERSION   AGE
-sample-mariadb   kubedb.com/mariadb   12.3.2      62m
+sample-mariadb   kubedb.com/mariadb   13.1.2      62m
 ```
 
 We have a appbinding named same as database name `sample-mariadb`. We will use this later for connecting into this database.

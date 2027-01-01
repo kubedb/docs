@@ -55,7 +55,7 @@ metadata:
   name: mg-grafana-demo
   namespace: demo
 spec:
-  version: "8.0.17"
+  version: "9.0.8"
   replicas: 3
   replicaSet:
     name: rs0
@@ -95,7 +95,7 @@ Wait for it to be `Ready`:
 ```bash
 $ kubectl get mongodb -n demo mg-grafana-demo
 NAME              VERSION   STATUS   AGE
-mg-grafana-demo   8.0.17    Ready    5m
+mg-grafana-demo   9.0.8    Ready    5m
 ```
 
 KubeDB creates a stats service named `{mongodb-name}-stats` for the exporter:

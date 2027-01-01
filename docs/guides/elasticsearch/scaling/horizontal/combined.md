@@ -43,7 +43,7 @@ Here, we are going to deploy a  `Elasticsearch` combined cluster using a support
 
 ### Prepare Elasticsearch Combined cluster
 
-Now, we are going to deploy a `Elasticsearch` combined cluster with version `xpack-9.2.3`.
+Now, we are going to deploy a `Elasticsearch` combined cluster with version `xpack-9.5.3`.
 
 ### Deploy Elasticsearch combined cluster
 
@@ -56,7 +56,7 @@ metadata:
   name: es
   namespace: demo
 spec:
-  version: xpack-9.2.3
+  version: xpack-9.5.3
   enableSSL: true
   replicas: 2
   storageType: Durable
@@ -82,7 +82,7 @@ Now, wait until `es` has status `Ready`. i.e,
 ```bash
 $ kubectl get es -n demo
 NAME   VERSION       STATUS   AGE
-es     xpack-9.2.3   Ready    3m53s
+es     xpack-9.5.3   Ready    3m53s
 ```
 
 Let's check the number of replicas has from Elasticsearch object, number of pods the petset have,

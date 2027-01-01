@@ -105,7 +105,7 @@ metadata:
   name: druid-grafana-demo
   namespace: demo
 spec:
-  version: 36.0.0
+  version: 39.0.0
   deepStorage:
     type: s3
     configSecret:
@@ -141,7 +141,7 @@ Wait for it to be `Ready`:
 ```bash
 $ kubectl get druid -n demo druid-grafana-demo
 NAME                 VERSION   STATUS   AGE
-druid-grafana-demo   36.0.0    Ready    5m
+druid-grafana-demo   39.0.0    Ready    5m
 ```
 
 KubeDB creates a stats service named `{druid-name}-stats` for monitoring:

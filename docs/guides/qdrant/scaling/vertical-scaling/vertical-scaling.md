@@ -51,7 +51,7 @@ metadata:
   name: qdrant-sample
   namespace: demo
 spec:
-  version: "1.17.0"
+  version: "1.20.3"
   replicas: 3
   storage:
     storageClassName: "standard"
@@ -77,7 +77,7 @@ $ watch -n 3 kubectl get qdrant -n demo qdrant-sample
 Every 3.0s: kubectl get qdrant -n demo qdrant-sample
 
 NAME             VERSION   STATUS   AGE
-qdrant-sample    1.17.0    Ready    3m16s
+qdrant-sample    1.20.3    Ready    3m16s
 
 $ watch -n 3 kubectl get petset -n demo qdrant-sample
 Every 3.0s: kubectl get petset -n demo qdrant-sample

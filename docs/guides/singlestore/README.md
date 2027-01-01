@@ -45,7 +45,7 @@ KubeDB supports the following SingleSore Versions.
 - `8.5.30`
 - `8.7.10`
 - `8.7.21`
-- `8.9.3`
+- `8.9.3`, `9.0.49`
 
 ## Life Cycle of a SingleStore Object
 

@@ -57,7 +57,7 @@ metadata:
   name: redis-quickstart
   namespace: demo
 spec:
-  version: 8.2.2
+  version: 8.2.13
   storageType: Durable
   storage:
     storageClassName: "standard"

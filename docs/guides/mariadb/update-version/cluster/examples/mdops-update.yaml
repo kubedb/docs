@@ -8,4 +8,4 @@ spec:
   databaseRef:
     name: sample-mariadb
   updateVersion:
-    targetVersion: "12.3.2"
+    targetVersion: "13.1.2"

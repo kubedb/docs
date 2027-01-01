@@ -48,7 +48,7 @@ metadata:
   name: redis-cluster
   namespace: demo
 spec:
-  version: 8.2.2
+  version: 8.2.13
   mode: Cluster
   cluster:
     shards: 3
@@ -175,7 +175,7 @@ spec:
     storageClassName: standard
   storageType: Durable
   deletionPolicy: Halt
-  version: 8.2.2
+  version: 8.2.13
 status:
   conditions:
   - lastTransitionTime: "2023-02-02T11:16:57Z"

@@ -57,7 +57,7 @@ metadata:
   name: sample-mg-sh
   namespace: demo
 spec:
-  version: "8.0.17"
+  version: "9.0.8"
   shardTopology:
     configServer:
       replicas: 3
@@ -422,7 +422,7 @@ metadata:
   name: sample-mg-sh-restore
   namespace: demo
 spec:
-  version: "8.0.17"
+  version: "9.0.8"
   shardTopology:
     configServer:
       replicas: 3

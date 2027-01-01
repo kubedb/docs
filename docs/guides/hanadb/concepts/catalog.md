@@ -30,9 +30,9 @@ deprecate old versions, and constrain version upgrades.
 apiVersion: catalog.kubedb.com/v1alpha1
 kind: HanaDBVersion
 metadata:
-  name: 2.0.82
+  name: 2.0.88
 spec:
-  version: 2.0.82
+  version: 2.0.88
   db:
     image: docker.io/saplabs/hanaexpress:2.00.082.00.20250528.1
   coordinator:

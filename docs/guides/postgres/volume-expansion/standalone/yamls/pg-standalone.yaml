@@ -4,7 +4,7 @@ metadata:
   name: pg-standalone
   namespace: demo
 spec:
-  version: "18.3"
+  version: "19.0"
   replicas: 1
   standbyMode: Hot
   storageType: Durable

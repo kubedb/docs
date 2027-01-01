@@ -93,7 +93,7 @@ metadata:
   name: druid-cluster
   namespace: demo
 spec:
-  version: 36.0.0
+  version: 39.0.0
   deepStorage:
     type: s3
     configSecret:

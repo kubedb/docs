@@ -217,7 +217,7 @@ metadata:
   labels:
     archiver: "true"
 spec:
-  version: "18.3"
+  version: "19.0"
   replicas: 3
   standbyMode: Hot
   storageType: Durable
@@ -366,7 +366,7 @@ spec:
         name: demo-pg-manifest
         namespace: demo
       recoveryTimestamp: "2023-12-12T13:43:41.300216Z"
-  version: "18.3"
+  version: "19.0"
   replicas: 3
   standbyMode: Hot
   storageType: Durable
@@ -400,8 +400,8 @@ restore-pg-restoresession-2tsbv                      0/1     Completed   0      
 ```bash
 $ kubectl get pg -n demo
 NAME         VERSION   STATUS   AGE
-demo-pg      18.3      Ready    44m
-restore-pg   18.3      Ready    2m36s
+demo-pg      19.0      Ready    44m
+restore-pg   19.0      Ready    2m36s
 ```
 
 **Validating data on Restored PostgreSQL**

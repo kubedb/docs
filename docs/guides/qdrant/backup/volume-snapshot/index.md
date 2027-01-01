@@ -153,7 +153,7 @@ metadata:
   name: qdrant-sample
   namespace: demo
 spec:
-  version: "1.17.0"
+  version: "1.20.3"
   mode: Distributed
   replicas: 3
   storage:
@@ -180,7 +180,7 @@ Let's check if the database is ready to use,
 ```bash
 $ kubectl get qdrant -n demo
 NAME            VERSION   STATUS   AGE
-qdrant-sample   1.17.0    Ready    65s
+qdrant-sample   1.20.3    Ready    65s
 ```
 
 The database is `Ready`. Verify that KubeDB has created a `Secret` and a `Service` for this database using the following commands,
@@ -205,7 +205,7 @@ Verify that the `AppBinding` has been created successfully using the following c
 ```bash
 $ kubectl get appbindings -n demo
 NAME            TYPE                VERSION   AGE
-qdrant-sample   kubedb.com/qdrant   1.17.0    64s
+qdrant-sample   kubedb.com/qdrant   1.20.3    64s
 ```
 
 **Insert Sample Data:**
@@ -376,7 +376,7 @@ metadata:
   name: qdrant-sample
   namespace: demo
 spec:
-  version: "1.17.0"
+  version: "1.20.3"
   mode: Distributed
   replicas: 3
   init:
@@ -411,7 +411,7 @@ KubeDB will automatically restore the database from the volume snapshot backup. 
 ```bash
 $ kubectl get qdrant -n demo qdrant-sample
 NAME            VERSION   STATUS   AGE
-qdrant-sample   1.17.0    Ready    2m1s
+qdrant-sample   1.20.3    Ready    2m1s
 ```
 
 #### Verify Restored Data:

@@ -75,7 +75,7 @@ metadata:
   name: qdrant-sample
   namespace: demo
 spec:
-  version: "1.17.0"
+  version: "1.20.3"
   replicas: 3
   configuration:
     secretName: qdrant-configuration
@@ -100,7 +100,7 @@ Now, wait until `qdrant-sample` has status `Ready`:
 ```bash
 $ kubectl get qdrant -n demo
 NAME             VERSION   STATUS   AGE
-qdrant-sample    1.17.0    Ready    3m42s
+qdrant-sample    1.20.3    Ready    3m42s
 ```
 
 ## Reconfigure using new config secret

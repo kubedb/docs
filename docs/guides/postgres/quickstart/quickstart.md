@@ -178,7 +178,7 @@ timescaledb-2.14.2-pg16   16.2      Official       docker.io/timescale/timescale
 
 Notice the `DEPRECATED` column. Here, `true` means that this PostgresVersion is deprecated for current KubeDB version. KubeDB will not work for deprecated PostgresVersion.
 
-In this tutorial, we will use `18.3` PostgresVersion crd to create PostgreSQL database. To know more about what is `PostgresVersion` crd and why there is `18.3` and `18.3-debian` variation, please visit [here](/docs/guides/postgres/concepts/catalog.md). You can also see supported PostgresVersion [here](/docs/guides/postgres/README.md#supported-postgresversion-crd).
+In this tutorial, we will use `19.0` PostgresVersion crd to create PostgreSQL database. To know more about what is `PostgresVersion` crd and why there is `19.0` and `18.3-debian` variation, please visit [here](/docs/guides/postgres/concepts/catalog.md). You can also see supported PostgresVersion [here](/docs/guides/postgres/README.md#supported-postgresversion-crd).
 
 ## Create a PostgreSQL database
 
@@ -195,7 +195,7 @@ metadata:
   name: quick-postgres
   namespace: demo
 spec:
-  version: "18.3"
+  version: "19.0"
   storageType: Durable
   storage:
     storageClassName: "standard"
@@ -219,7 +219,7 @@ metadata:
   name: quick-postgres
   namespace: demo
 spec:
-  version: "18.3"
+  version: "19.0"
   storageType: Durable
   storage:
     storageClassName: "standard"
@@ -238,7 +238,7 @@ postgres.kubedb.com/quick-postgres created
 
 Here,
 
-- `spec.version` is name of the PostgresVersion crd where the docker images are specified. In this tutorial, a PostgreSQL 18.3 database is created.
+- `spec.version` is name of the PostgresVersion crd where the docker images are specified. In this tutorial, a PostgreSQL 19.0 database is created.
 - `spec.storageType` specifies the type of storage that will be used for Postgres database. It can be `Durable` or `Ephemeral`. Default value of this field is `Durable`. If `Ephemeral` is used then KubeDB will create Postgres database using `EmptyDir` volume. In this case, you don't have to specify `spec.storage` field. This is useful for testing purposes.
 - `spec.storage` specifies the size and StorageClass of PVC that will be dynamically allocated to store data for this database. This storage spec will be passed to the StatefulSet created by KubeDB operator to run database pods. You can specify any StorageClass available in your cluster with appropriate resource requests. If you don't specify `spec.storageType: Ephemeral`, then this field is required.
 - `spec.terminationPolicy` or `spec.deletionPolicy` specifies what KubeDB should do when user try to delete Postgres crd. Termination policy `DoNotTerminate` prevents a user from deleting this object if admission webhook is enabled.
@@ -254,7 +254,7 @@ KubeDB operator sets the `status.phase` to `Running` once the database is succes
 ```bash
 $  kubectl get pg -n demo quick-postgres -o wide
 NAME             VERSION   STATUS     AGE
-quick-postgres   18.3      Creating   13s
+quick-postgres   19.0      Creating   13s
 ```
 
 Let's describe Postgres object `quick-postgres`
@@ -374,7 +374,7 @@ Spec:
     Storage Class Name:  standard
   Storage Type:          Durable
   Termination Policy:    DoNotTerminate
-  Version:               18.3
+  Version:               19.0
 Status:
   Conditions:
     Last Transition Time:  2022-05-30T09:15:36Z

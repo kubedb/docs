@@ -99,7 +99,7 @@ metadata:
   namespace: demo
 spec:
   replicas: 3
-  version: "8.2.2"
+  version: "8.2.13"
   tls:
     issuerRef:
       apiGroup: "cert-manager.io"
@@ -170,7 +170,7 @@ metadata:
   name: rd-tls
   namespace: demo
 spec:
-  version: "8.2.2"
+  version: "8.2.13"
   mode: Sentinel
   replicas: 3
   sentinelRef:

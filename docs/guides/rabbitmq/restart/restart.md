@@ -42,7 +42,7 @@ metadata:
   name: rm
   namespace: demo
 spec:
-  version: "4.2.4"
+  version: "4.4.1"
   replicas: 3
   storageType: Durable
   storage:

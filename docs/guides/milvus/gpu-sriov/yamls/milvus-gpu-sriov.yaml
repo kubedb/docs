@@ -4,7 +4,7 @@ metadata:
   name: milvus-gpu
   namespace: demo
 spec:
-  version: "2.6.15-gpu"
+  version: "3.0.7-gpu"
   deletionPolicy: Delete
   objectStorage:
     configSecret:

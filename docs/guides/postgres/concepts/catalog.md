@@ -79,7 +79,7 @@ The `AppsCode` distribution is "Postgres Enterprise by AppsCode", a custom-brand
 apiVersion: catalog.kubedb.com/v1alpha1
 kind: PostgresVersion
 metadata:
-  name: "16.9-appscode"
+  name: "18.6-appscode"
 spec:
   ...
   distribution: AppsCode

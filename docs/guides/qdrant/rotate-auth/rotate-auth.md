@@ -50,7 +50,7 @@ metadata:
   name: qdrant-sample
   namespace: demo
 spec:
-  version: "1.17.0"
+  version: "1.20.3"
   replicas: 3
   storage:
     accessModes:
@@ -73,7 +73,7 @@ Now, wait until `qdrant-sample` has status `Ready`:
 ```bash
 $ kubectl get qdrant -n demo
 NAME             VERSION   STATUS   AGE
-qdrant-sample    1.17.0    Ready    3m22s
+qdrant-sample    1.20.3    Ready    3m22s
 ```
 
 When Qdrant is deployed, KubeDB creates a secret called `qdrant-sample-auth` (format: `{db-name}-auth`) that stores the API key used for authentication.

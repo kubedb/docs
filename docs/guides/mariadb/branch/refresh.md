@@ -35,7 +35,7 @@ If configured, [root password reset](/docs/guides/mariadb/branch/reset-root-pass
 - Read the [branching overview](/docs/operatormanual/branching/overview.md) to understand how branches work.
 - Complete the [single-cluster Courier installation](/docs/operatormanual/branching/setup.md#single-cluster-installation), including KubeDB and the Branch CRD.
 - Have a working Ceph RBD StorageClass supporting copy-on-write cloning and a compatible snapshot class. See [snapshot configuration](/docs/operatormanual/branching/snapshots.md).
-- Ensure MariaDB version `12.3.2` is available in the installed KubeDB catalog, and use branching-capable KubeDB and database images.
+- Ensure MariaDB version `13.1.2` is available in the installed KubeDB catalog, and use branching-capable KubeDB and database images.
 - Run the commands against the same Kubernetes context. Your account must be able to create databases and Branches, inspect their status and pods, and open a shell in database pods.
 
 The manifests use the StorageClass name `ceph-rbd`. Substitute your Ceph RBD class consistently in both manifests. The source lives in `demo` and the target in `dev`; reserve the database names below for this tutorial.
@@ -58,7 +58,7 @@ metadata:
   name: mariadb-refresh-source
   namespace: demo
 spec:
-  version: "12.3.2"
+  version: "13.1.2"
   replicas: 3
   topology:
     mode: GaleraCluster

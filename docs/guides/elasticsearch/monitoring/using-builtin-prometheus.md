@@ -49,7 +49,7 @@ metadata:
   name: builtin-prom-es
   namespace: demo
 spec:
-  version: xpack-9.2.3
+  version: xpack-9.5.3
   deletionPolicy: WipeOut
   storage:
     storageClassName: "standard"

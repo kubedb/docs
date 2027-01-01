@@ -42,7 +42,7 @@ metadata:
   name: mariadb
   namespace: demo
 spec:
-  version: "12.3.2"
+  version: "13.1.2"
   replicas: 3
   storageType: Durable
   storage:

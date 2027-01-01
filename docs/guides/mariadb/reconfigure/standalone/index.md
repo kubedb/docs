@@ -38,7 +38,7 @@ Now, we are going to deploy a  `MariaDB` Standalone using a supported version by
 
 ### Prepare MariaDB Standalone
 
-Now, we are going to deploy a `MariaDB` Standalone database with version `12.3.2`.
+Now, we are going to deploy a `MariaDB` Standalone database with version `13.1.2`.
 
 ### Deploy MariaDB
 
@@ -69,7 +69,7 @@ metadata:
   name: sample-mariadb
   namespace: demo
 spec:
-  version: "12.3.2"
+  version: "13.1.2"
   configuration:
     secretName: md-configuration
   storageType: Durable
@@ -95,7 +95,7 @@ Now, wait until `sample-mariadb` has status `Ready`. i.e,
 ```bash
 $ kubectl get mariadb -n demo 
 NAME             VERSION   STATUS   AGE
-sample-mariadb   12.3.2    Ready    61s
+sample-mariadb   13.1.2    Ready    61s
 ```
 
 Now, we will check if the database has started with the custom configuration we have provided.

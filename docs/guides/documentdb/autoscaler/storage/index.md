@@ -85,7 +85,7 @@ metadata:
   name: dcdb
   namespace: demo
 spec:
-  version: 'pg17-0.109.0'
+  version: 'pg17-1.2.0'
   storageType: Durable
   deletionPolicy: Delete
   replicas: 3
@@ -121,7 +121,7 @@ Now, wait until `dcdb` has status `Ready`. i.e,
 ```bash
 $ kubectl get docdb -n demo
 NAME   NAMESPACE   VERSION        STATUS   AGE
-dcdb   demo        pg17-0.109.0   Ready    2m56s
+dcdb   demo        pg17-1.2.0   Ready    2m56s
 ```
 
 Let's check the PVC sizes of the cluster,

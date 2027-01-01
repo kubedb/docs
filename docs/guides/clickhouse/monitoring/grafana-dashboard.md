@@ -55,7 +55,7 @@ metadata:
   name: ch-grafana-demo
   namespace: demo
 spec:
-  version: "26.2.6"
+  version: "26.8.57"
   deletionPolicy: WipeOut
   storage:
     storageClassName: "local-path"
@@ -91,7 +91,7 @@ Wait for it to be `Ready`:
 ```bash
 $ kubectl get clickhouse -n demo ch-grafana-demo
 NAME              VERSION   STATUS   AGE
-ch-grafana-demo   26.2.6    Ready    2m
+ch-grafana-demo   26.8.57   Ready    2m
 ```
 
 KubeDB creates a stats service named `{clickhouse-name}-stats` for the exporter:

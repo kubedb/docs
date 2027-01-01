@@ -55,7 +55,7 @@ metadata:
   name: pxc-grafana-demo
   namespace: demo
 spec:
-  version: "8.4.3"
+  version: "9.7.2"
   replicas: 3
   deletionPolicy: WipeOut
   storage:
@@ -92,7 +92,7 @@ Wait for it to be `Ready`:
 ```bash
 $ kubectl get perconaxtradb -n demo pxc-grafana-demo
 NAME               VERSION   STATUS   AGE
-pxc-grafana-demo   8.4.3     Ready    3m
+pxc-grafana-demo   9.7.2     Ready    3m
 ```
 
 KubeDB creates a stats service named `{perconaxtradb-name}-stats` for the exporter:

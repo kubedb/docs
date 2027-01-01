@@ -63,7 +63,7 @@ metadata:
   name: qdrant-sample
   namespace: demo
 spec:
-  version: "1.17.0"
+  version: "1.20.3"
   mode: Distributed
   replicas: 3
   storage:
@@ -90,7 +90,7 @@ Let's check if the database is ready to use,
 ```bash
 $ kubectl get qdrant -n demo
 NAME            VERSION   STATUS    AGE
-qdrant-sample   1.17.0    Ready     4m22s
+qdrant-sample   1.20.3    Ready     4m22s
 ```
 
 The database is `Ready`. Verify that KubeDB has created a `Secret` and a `Service` for this database using the following commands,
@@ -162,7 +162,7 @@ spec:
   secret:
     name: qdrant-sample-auth
   type: kubedb.com/qdrant
-  version: 1.17.0
+  version: 1.20.3
 ```
 
 KubeStash uses the `AppBinding` CR to connect with the target database. It requires the following two fields to set in AppBinding's `.spec` section.
@@ -440,7 +440,7 @@ metadata:
   name: qdrant-sample-restore
   namespace: demo
 spec:
-  version: "1.17.0"
+  version: "1.20.3"
   mode: Distributed
   replicas: 3
   storage:
@@ -465,7 +465,7 @@ Check the database status,
 ```bash
 $ kubectl get qdrant -n demo qdrant-sample-restore
 NAME              VERSION   STATUS   AGE
-qdrant-sample-restore   1.17.0    Ready    48s
+qdrant-sample-restore   1.20.3    Ready    48s
 ```
 
 #### Create RestoreSession:
@@ -531,7 +531,7 @@ At first, check if the database has gone into `Ready` state by the following com
 ```bash
 $ kubectl get qdrant -n demo qdrant-sample-restore
 NAME               VERSION   STATUS  AGE
-qdrant-sample-restore    1.17.0    Ready   34m
+qdrant-sample-restore    1.20.3    Ready   34m
 ```
 
 Now, find out the database `Pod` by the following command,

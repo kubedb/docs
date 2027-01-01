@@ -53,7 +53,7 @@ metadata:
   name: sample-rabbitmq
   namespace: demo
 spec:
-  version: "4.2.4"
+  version: "4.4.1"
   deletionPolicy: WipeOut
   configuration:
     secretName: config

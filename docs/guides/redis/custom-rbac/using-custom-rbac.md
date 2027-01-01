@@ -144,7 +144,7 @@ metadata:
   name: quick-redis
   namespace: demo
 spec:
-  version: 8.2.2
+  version: 8.2.13
   storageType: Durable
   storage:
     storageClassName: "standard"
@@ -194,7 +194,7 @@ metadata:
   name: minute-redis
   namespace: demo
 spec:
-  version: 8.2.2
+  version: 8.2.13
   podTemplate:
     spec:
       serviceAccountName: my-custom-serviceaccount

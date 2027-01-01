@@ -72,7 +72,7 @@ metadata:
   name: rm-misc-config
   namespace: demo
 spec:
-  version: "4.2.4"
+  version: "4.4.1"
   replicas: 1
   podTemplate:
     spec:
@@ -113,7 +113,7 @@ Now, check if the rabbitmq has started with the custom configuration we have pro
 
 ```bash
 $ kubectl exec -it -n demo  -- bash
-  ##  ##      RabbitMQ 4.2.4
+  ##  ##      RabbitMQ 4.4.1
   ##  ##
   ##########  Copyright (c) 2007-2024 Broadcom Inc and/or its subsidiaries
   ######  ##
@@ -168,7 +168,7 @@ metadata:
   name: rabbitmq-custom-sidecar
   namespace: demo
 spec:
-  version: "4.2.4"
+  version: "4.4.1"
   replicas: 1
   podTemplate:
     spec:
@@ -275,7 +275,7 @@ metadata:
   name: rabbitmq-node-selector
   namespace: demo
 spec:
-  version: "4.2.4"
+  version: "4.4.1"
   replicas: 1
   podTemplate:
     spec:
@@ -372,7 +372,7 @@ metadata:
   name: rabbitmq-without-tolerations
   namespace: demo
 spec:
-  version: "4.2.4"
+  version: "4.4.1"
   replicas: 1
   storage:
     accessModes:
@@ -467,7 +467,7 @@ metadata:
   name: rabbitmq-with-tolerations
   namespace: demo
 spec:
-  version: "4.2.4"
+  version: "4.4.1"
   replicas: 1
   storage:
     accessModes:

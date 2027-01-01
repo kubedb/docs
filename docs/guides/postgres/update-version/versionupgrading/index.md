@@ -239,7 +239,7 @@ We are ready to apply updating on this `Postgres` Instance.
 
 #### UpdateVersion
 
-Here, we are going to update `Postgres` Instance from `17.9` to `18.3`.
+Here, we are going to update `Postgres` Instance from `17.9` to `19.0`.
 
 **Create PostgresOpsRequest:**
 
@@ -254,7 +254,7 @@ metadata:
 spec:
   type: UpdateVersion
   updateVersion:
-    targetVersion: "18.3"
+    targetVersion: "19.0"
   databaseRef:
     name: pg
 ```
@@ -263,7 +263,7 @@ Here,
 
 - `spec.databaseRef.name` specifies that we are performing operation on `pg-group` Postgres database.
 - `spec.type` specifies that we are going to perform `UpdateVersion` on our database.
-- `spec.updateVersion.targetVersion` specifies expected version `18.3` after updating.
+- `spec.updateVersion.targetVersion` specifies expected version `19.0` after updating.
 
 Let's create the `PostgresOpsRequest` cr we have shown above,
 
@@ -449,7 +449,7 @@ Now, we are going to verify whether the `Postgres`, `PetSet` and it's `Pod` have
 
 ```bash
 $ kubectl get postgres -n demo pg -o=jsonpath='{.spec.version}{"\n"}'
-18.3
+19.0
 
 $ kubectl get petset -n demo pg -o=jsonpath='{.spec.template.spec.containers[0].image}{"\n"}'
 ghcr.io/appscode-images/postgres:18.3-alpine

@@ -42,7 +42,7 @@ Here, we are going to deploy a `ClickHouse` cluster using a supported version by
 
 ### Prepare ClickHouse Standalone
 
-Now, we are going to deploy a `ClickHouse` cluster database with version `26.2.6`.
+Now, we are going to deploy a `ClickHouse` cluster database with version `26.8.57`.
 
 ### Deploy ClickHouse Standalone
 
@@ -55,7 +55,7 @@ metadata:
   name: clickhouse-prod
   namespace: demo
 spec:
-  version: 26.2.6
+  version: 26.8.57
   replicas: 1
   storage:
     accessModes:

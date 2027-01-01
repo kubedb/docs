@@ -67,7 +67,7 @@ spec:
   secret:
     name: ch-cluster-auth
   type: kubedb.com/clickhouse
-  version: 26.2.6
+  version: 26.8.57
 ```
 Here, we are going to describe the sections of an `AppBinding` crd.
 

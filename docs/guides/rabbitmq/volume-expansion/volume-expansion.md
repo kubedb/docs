@@ -54,7 +54,7 @@ standard (default)   kubernetes.io/gce-pd   Delete          Immediate           
 
 We can see from the output the `standard` storage class has `ALLOWVOLUMEEXPANSION` field as true. So, this storage class supports volume expansion. We can use it.
 
-Now, we are going to deploy a `RabbitMQ` standalone database with version `4.2.4`.
+Now, we are going to deploy a `RabbitMQ` standalone database with version `4.4.1`.
 
 #### Deploy RabbitMQ standalone
 
@@ -67,7 +67,7 @@ metadata:
   name: rm-standalone
   namespace: demo
 spec:
-  version: "4.2.4"
+  version: "4.4.1"
   storageType: Durable
   storage:
     storageClassName: "standard"
@@ -90,7 +90,7 @@ Now, wait until `rm-standalone` has status `Ready`. i.e,
 ```bash
 $ kubectl get rm -n demo
 NAME            VERSION     STATUS    AGE
-rm-standalone   4.2.4      Ready     2m53s
+rm-standalone   4.4.1      Ready     2m53s
 ```
 
 Let's check volume size from PetSet, and from the persistent volume,

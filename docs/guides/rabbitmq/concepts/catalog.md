@@ -27,7 +27,7 @@ Using a separate crd for specifying respective docker images, and pod security p
 As with all other Kubernetes objects, a RabbitMQVersion needs `apiVersion`, `kind`, and `metadata` fields. It also needs a `.spec` section. Get `RabbitMQVersion` CR with a simple kubectl command.
 
 ```bash
-$ kubectl get rmversion 4.2.4 -oyaml
+$ kubectl get rmversion 4.4.1 -oyaml
 ```
 
 ```yaml
@@ -45,7 +45,7 @@ metadata:
     app.kubernetes.io/name: kubedb-catalog
     app.kubernetes.io/version: v2024.8.21
     helm.sh/chart: kubedb-catalog-v2024.8.21
-  name: 4.2.4
+  name: 4.4.1
   resourceVersion: "46385"
   uid: d853aaf9-e9b8-40b8-9663-a201a5a645c1
 spec:
@@ -55,7 +55,7 @@ spec:
     image: ghcr.io/kubedb/rabbitmq-init:v2026.1.19
   securityContext:
     runAsUser: 999
-  version: 4.2.4
+  version: 4.4.1
 ```
 
 ### metadata.name

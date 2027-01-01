@@ -130,7 +130,7 @@ We are now ready to apply the `SingleStoreOpsRequest` CR to update this database
 
 ### update SingleStore Version
 
-Here, we are going to update `SingleStore` cluster from `8.7.21` to `8.9.3`.
+Here, we are going to update `SingleStore` cluster from `8.7.21` to `9.0.49`.
 
 #### Create SingleStoreOpsRequest:
 
@@ -147,14 +147,14 @@ spec:
   databaseRef:
     name: sample-sdb
   updateVersion:
-    targetVersion: "8.9.3"
+    targetVersion: "9.0.49"
 ```
 
 Here,
 
 - `spec.databaseRef.name` specifies that we are performing operation on `sample-sdb` SingleStore database.
 - `spec.type` specifies that we are going to perform `UpdateVersion` on our database.
-- `spec.updateVersion.targetVersion` specifies the expected version of the database `8.9.3`.
+- `spec.updateVersion.targetVersion` specifies the expected version of the database `9.0.49`.
 
 Let's create the `SingleStoreOpsRequest` CR we have shown above,
 
@@ -181,7 +181,7 @@ Now, we are going to verify whether the `SingleStore` and the related `PetSets` 
 
 ```bash
 $ kubectl get sdb -n demo sample-sdb -o=jsonpath='{.spec.version}{"\n"}'
-8.9.3
+9.0.49
 
 $ kubectl get petset -n demo sample-sdb-aggregator -o=jsonpath='{.spec.template.spec.containers[0].image}{"\n"}'
 ghcr.io/appscode-images/singlestore-node:alma-8.9.3-bfa36a984a

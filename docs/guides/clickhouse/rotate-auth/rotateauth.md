@@ -46,7 +46,7 @@ metadata:
   name: clickhouse
   namespace: demo
 spec:
-  version: 26.2.6
+  version: 26.8.57
   replicas: 1
   storage:
     accessModes:

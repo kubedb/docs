@@ -66,7 +66,7 @@ metadata:
   name: hanadb-quickstart
   namespace: demo
 spec:
-  version: "2.0.82"
+  version: "2.0.88"
   replicas: 1
   storageType: Durable
   storage:
@@ -103,9 +103,9 @@ governing (headless) `Service`, an authentication `Secret`, and an `AppBinding` 
 ```bash
 $ kubectl get hanadb.kubedb.com -n demo hanadb-quickstart -w
 NAME                VERSION   STATUS         AGE
-hanadb-quickstart   2.0.82    Provisioning   2m
-hanadb-quickstart   2.0.82    Provisioning   18m
-hanadb-quickstart   2.0.82    Ready          19m
+hanadb-quickstart   2.0.88    Provisioning   2m
+hanadb-quickstart   2.0.88    Provisioning   18m
+hanadb-quickstart   2.0.88    Ready          19m
 ```
 
 When `status.phase` becomes `Ready`, the database is ready for traffic. Let's look at the details with
@@ -154,7 +154,7 @@ Spec:
         Storage:         64Gi
     Storage Class Name:  local-path
   Storage Type:          Durable
-  Version:               2.0.82
+  Version:               2.0.88
 Status:
   Conditions:
     Reason:  DatabaseProvisioningStartedSuccessfully
@@ -183,7 +183,7 @@ container and the `12000:79` security context derived from the `HanaDBVersion`.
 ```bash
 $ kubectl get hanadb.kubedb.com,pods,pvc,svc -n demo -l app.kubernetes.io/instance=hanadb-quickstart
 NAME                              VERSION   STATUS   AGE
-hanadb.kubedb.com/hanadb-quickstart   2.0.82    Ready    19m
+hanadb.kubedb.com/hanadb-quickstart   2.0.88    Ready    19m
 
 NAME                      READY   STATUS    RESTARTS   AGE
 pod/hanadb-quickstart-0   1/1     Running   0          6m30s

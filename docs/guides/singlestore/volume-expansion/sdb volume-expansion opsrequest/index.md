@@ -65,7 +65,7 @@ standard-static        driver.standard.io      Delete          Immediate        
 
 Here, we will use `standard` storageClass for this tuitorial.
 
-Now, we are going to deploy a `SingleStore` database of 3 replicas with version `8.9.3`.
+Now, we are going to deploy a `SingleStore` database of 3 replicas with version `9.0.49`.
 
 ### Deploy SingleStore
 
@@ -78,7 +78,7 @@ metadata:
   name: sample-sdb
   namespace: demo
 spec:
-  version: "8.9.3"
+  version: "9.0.49"
   topology:
     aggregator:
       replicas: 1
@@ -139,7 +139,7 @@ Now, wait until `sample-sdb` has status `Ready`. i.e,
 ```bash
 $ kubectl get sdb -n demo
 NAME         TYPE                  VERSION   STATUS   AGE
-sample-sdb   kubedb.com/v1alpha2   8.9.3    Ready    4m25s
+sample-sdb   kubedb.com/v1alpha2   9.0.49   Ready    4m25s
 
 ```
 

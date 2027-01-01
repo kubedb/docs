@@ -135,7 +135,7 @@ metadata:
   name: pvt-reg-elasticsearch
   namespace: demo
 spec:
-  version: "xpack-9.2.3"
+  version: "xpack-9.5.3"
   storage:
     storageClassName: "standard"
     accessModes:
@@ -161,7 +161,7 @@ To check if the images pulled successfully from the repository, see if the Elast
 ```bash
 $ kubectl get es -n demo pvt-reg-elasticsearch -o wide
 NAME                    VERSION     STATUS       AGE
-pvt-reg-elasticsearch   xpack-9.2.3   Running      33m
+pvt-reg-elasticsearch   xpack-9.5.3   Running      33m
 ```
 
 ## Snapshot

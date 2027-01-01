@@ -47,7 +47,7 @@ metadata:
   name: mgo-quickstart
   namespace: demo
 spec:
-  version: "8.0.17"
+  version: "9.0.8"
   replicaSet:
     name: "rs1"
   replicas: 3

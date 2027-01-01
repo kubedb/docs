@@ -28,11 +28,11 @@ Below is an example `WeaviateVersion` object:
 apiVersion: catalog.kubedb.com/v1alpha1
 kind: WeaviateVersion
 metadata:
-  name: 1.33.1
+  name: 1.37.12
 spec:
   db:
     image: ghcr.io/appscode-images/weaviate:1.33.1
-  version: 1.33.1
+  version: 1.37.12
 ```
 
 ### metadata.name

@@ -136,7 +136,7 @@ data-hanadb-cluster-arbiter-0   longhorn-single            2Gi
 
 $ kubectl get hanadb.kubedb.com -n demo hanadb-cluster
 NAME             VERSION   STATUS   AGE
-hanadb-cluster   2.0.82    Ready    26m
+hanadb-cluster   2.0.88    Ready    26m
 ```
 
 ## Cleaning Up

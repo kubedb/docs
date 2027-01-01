@@ -30,7 +30,7 @@ As with all other Kubernetes objects, a SingleStoreVersion needs `apiVersion`, `
 apiVersion: catalog.kubedb.com/v1alpha1
 kind: SinglestoreVersion
 metadata:
-  name: 8.9.3
+  name: 9.0.49
 spec:
   coordinator:
     image: ghcr.io/kubedb/singlestore-coordinator:v0.20.0
@@ -47,8 +47,8 @@ spec:
     image: docker.io/singlestore/cluster-in-a-box:alma-8.7.10-95e2357384-4.1.0-1.17.14
   updateConstraints:
     allowlist:
-    - 8.9.3
-  version: 8.9.3
+    - 9.0.49
+  version: 9.0.49
 
 ```
 

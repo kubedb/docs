@@ -55,7 +55,7 @@ metadata:
   name: qdrant-grafana-demo
   namespace: demo
 spec:
-  version: "1.17.0"
+  version: "1.20.3"
   deletionPolicy: WipeOut
   storage:
     storageClassName: "standard"
@@ -93,7 +93,7 @@ Wait for it to be `Ready`:
 ```bash
 $ kubectl get qdrant -n demo qdrant-grafana-demo
 NAME                  VERSION   STATUS   AGE
-qdrant-grafana-demo   1.17.0    Ready    2m
+qdrant-grafana-demo   1.20.3    Ready    2m
 ```
 
 KubeDB creates a stats service named `{qdrant-name}-stats` for the exporter:

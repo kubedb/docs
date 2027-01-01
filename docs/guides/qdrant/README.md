@@ -37,7 +37,7 @@ Qdrant is a high-performance open-source vector database designed for similarity
 KubeDB supports the following Qdrant versions:
 - `1.15.4`
 - `1.16.2`
-- `1.17.0`
+- `1.17.0`, `1.20.3`
 
 ## Life Cycle of a Qdrant Object
 

@@ -33,7 +33,7 @@ metadata:
   name: p1
   namespace: demo
 spec:
-  version: "18.3"
+  version: "19.0"
   replicas: 2
   standbyMode: Hot
   streamingMode: Asynchronous
@@ -279,7 +279,7 @@ metadata:
   name: postgres-db
   namespace: demo
 spec:
-  version: "18.3"
+  version: "19.0"
   init:
     script:
       configMap:

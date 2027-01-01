@@ -92,7 +92,7 @@ We are now ready to apply the `PgBouncerOpsRequest` CR to update this PgBouncer.
 
 ### update PgBouncer Version
 
-Here, we are going to update `PgBouncer` from `1.23.1` to `1.24.0`.
+Here, we are going to update `PgBouncer` from `1.23.1` to `1.26.2`.
 
 #### Create PgBouncerOpsRequest:
 
@@ -109,14 +109,14 @@ spec:
   databaseRef:
     name: pb-update
   updateVersion:
-    targetVersion: 1.24.0
+    targetVersion: 1.26.2
 ```
 
 Here,
 
 - `spec.databaseRef.name` specifies that we are performing operation on `pb-update` PgBouncer.
 - `spec.type` specifies that we are going to perform `UpdateVersion` on our PgBouncer.
-- `spec.updateVersion.targetVersion` specifies the expected version of the PgBouncer `1.24.0`.
+- `spec.updateVersion.targetVersion` specifies the expected version of the PgBouncer `1.26.2`.
 
 
 Let's create the `PgBouncerOpsRequest` CR we have shown above,

@@ -96,7 +96,7 @@ metadata:
   name: clickhouse-prod-tls
   namespace: demo
 spec:
-  version: 26.2.6
+  version: 26.8.57
   clusterTopology:
     clickHouseKeeper:
       externallyManaged: false

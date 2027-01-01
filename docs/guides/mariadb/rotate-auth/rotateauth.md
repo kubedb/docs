@@ -46,7 +46,7 @@ metadata:
   name: sample-mariadb
   namespace: demo
 spec:
-  version: "12.3.2"
+  version: "13.1.2"
   storageType: Durable
   storage:
     storageClassName: "standard"
@@ -68,7 +68,7 @@ Now, wait until sample-mariadb has status Ready. i.e,
 ```shell
 $ kubectl get mariadb -n demo -w
 NAME             VERSION   STATUS   AGE
-sample-mariadb   12.3.2   Ready    30m
+sample-mariadb   13.1.2   Ready    30m
 ```
 ## Verify authentication
 The user can verify whether they are authorized by executing a query directly in the database. To do this, the user needs `username` and `password` in order to connect to the database using the `kubectl exec` command. Below is an example showing how to retrieve the credentials from the Secret.

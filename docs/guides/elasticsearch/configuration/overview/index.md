@@ -61,7 +61,7 @@ metadata:
   name: es-custom-config
   namespace: demo
 spec:
-  version: xpack-9.2.3
+  version: xpack-9.5.3
   configuration:
     secretName: es-custom-config
 ```

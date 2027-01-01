@@ -135,7 +135,7 @@ The cluster is back to `Ready` with all conditions healthy:
 ```bash
 $ kubectl get docdb -n demo documentdb-cls-sample
 NAME                    NAMESPACE   VERSION        STATUS   AGE
-documentdb-cls-sample   demo        pg17-0.109.0   Ready    13m
+documentdb-cls-sample   demo        pg17-1.2.0   Ready    13m
 
 $ kubectl get docdb -n demo documentdb-cls-sample \
     -o jsonpath='{range .status.conditions[*]}{.type}={.status} :: {.message}{"\n"}{end}'

@@ -16,7 +16,7 @@ spec:
           - --root=/git
           # terminate after successful sync
           - --one-time
-  version: "8.0.17"
+  version: "9.0.8"
   storageType: Durable
   storage:
     storageClassName: "standard"

@@ -23,7 +23,7 @@ The branch accepts independent reads and writes without changing the source data
 - Read the [branching overview](/docs/operatormanual/branching/overview.md) to understand how branches work.
 - Complete [Courier cross-cluster setup](/docs/operatormanual/branching/setup.md#cross-cluster-installation-with-ocm) in an existing OCM environment.
 - Have `kubectl` contexts named `hub`, `source`, and `target`. The OCM ManagedCluster names in this tutorial are `source` and `target`.
-- Install compatible branching-capable KubeDB and database images with valid licenses on both database clusters. MariaDB version `12.3.2` must be available in both installed KubeDB catalogs.
+- Install compatible branching-capable KubeDB and database images with valid licenses on both database clusters. MariaDB version `13.1.2` must be available in both installed KubeDB catalogs.
 - Configure compatible Ceph RBD storage and snapshot classes on both clusters. Source snapshots must be resolvable on the target against the shared backend. See [snapshot configuration](/docs/operatormanual/branching/snapshots.md).
 
 Using two independent Ceph backends does not satisfy the storage requirement. Confirm [CSI/backend compatibility](/docs/operatormanual/branching/snapshots.md#cross-cluster-backend-compatibility) before creating the source.
@@ -48,7 +48,7 @@ metadata:
   name: mariadb-source
   namespace: demo
 spec:
-  version: "12.3.2"
+  version: "13.1.2"
   replicas: 3
   topology:
     mode: GaleraCluster

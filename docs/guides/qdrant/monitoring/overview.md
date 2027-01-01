@@ -52,7 +52,7 @@ metadata:
   name: qdrant-monitoring
   namespace: demo
 spec:
-  version: "1.17.0"
+  version: "1.20.3"
   replicas: 3
   storage:
     storageClassName: standard

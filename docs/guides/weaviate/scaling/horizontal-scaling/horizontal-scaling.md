@@ -46,7 +46,7 @@ metadata:
   name: weaviate-sample
   namespace: demo
 spec:
-  version: 1.33.1
+  version: 1.37.12
   replicas: 3
   storageType: Durable
   storage:
@@ -64,7 +64,7 @@ Let's create the `Weaviate` CR and wait for it to become `Ready`:
 ```bash
 $ kubectl get weaviate -n demo
 NAME              TYPE                  VERSION   STATUS   AGE
-weaviate-sample   kubedb.com/v1alpha2   1.33.1    Ready    5m
+weaviate-sample   kubedb.com/v1alpha2   1.37.12   Ready    5m
 
 $ kubectl get pods -n demo -l app.kubernetes.io/instance=weaviate-sample
 NAME                READY   STATUS    RESTARTS   AGE

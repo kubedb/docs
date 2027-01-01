@@ -37,7 +37,7 @@ spec:
   databaseRef:
     name: mg-standalone
   updateVersion:
-    targetVersion: 8.0.17
+    targetVersion: 9.0.8
 status:
   conditions:
     - lastTransitionTime: "2020-08-25T18:22:38Z"

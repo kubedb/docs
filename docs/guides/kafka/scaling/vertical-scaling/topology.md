@@ -56,7 +56,7 @@ metadata:
   name: kafka-prod
   namespace: demo
 spec:
-  version: 4.2.0
+  version: 4.4.0
   topology:
     broker:
       replicas: 2

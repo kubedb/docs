@@ -144,7 +144,7 @@ spec:
     storageClassName: linode-block-storage
   storageType: Durable
   deletionPolicy: WipeOut
-  version: "18.3"
+  version: "19.0"
 ```
 
 ```bash
@@ -156,7 +156,7 @@ KubeDB operator sets the `status.phase` to `Ready` once the database is successf
 ```bash
 $ kubectl get pg -n demo
 NAME              VERSION   STATUS   AGE
-pg-singapore      18.3      Ready    22h
+pg-singapore      19.0      Ready    22h
 ```
 
 # Exposing to outside world
@@ -330,7 +330,7 @@ spec:
     storageClassName: linode-block-storage
   storageType: Durable
   deletionPolicy: WipeOut
-  version: "18.3"
+  version: "19.0"
 ```
 
 ```bash
@@ -344,7 +344,7 @@ KubeDB operator sets the `status.phase` to `Ready` once the database is successf
 ```bash
 $ kubectl get pg -n demo 
 NAME           VERSION   STATUS   AGE
-pg-london      18.3      Ready    7m17s
+pg-london      19.0      Ready    7m17s
 ```
 
 Each remote replica pod runs `2/2` containers: `postgres` plus a `pg-coordinator` sidecar

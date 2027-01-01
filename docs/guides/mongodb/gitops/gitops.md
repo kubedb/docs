@@ -507,7 +507,7 @@ mongodbopsrequest.ops.kubedb.com/mg-gitops-volumeexpansion-8441ym     VolumeExpa
 
 List MongoDB versions using `kubectl get mgversion` and choose desired version that is compatible for upgrade from current version. Check the version constraints and ops request [here](/docs/guides/mongodb/update-version/replicaset.md).
 
-Let's choose `8.0.17` in this example.
+Let's choose `9.0.8` in this example.
 
 Update the `MongoDB.yaml` with the following,
 ```yaml
@@ -517,7 +517,7 @@ metadata:
  name: mg-gitops
  namespace: demo
 spec:
- version: "8.0.17"
+ version: "9.0.8"
  replicaSet:
    name: "replicaset"
  replicas: 3
@@ -541,14 +541,14 @@ spec:
        storage: 1Gi
 ```
 
-Update the `version` field to `8.0.17`. Commit the changes and push to your Git repository. Your repository is synced with `ArgoCD` and the `MongoDB` CR is updated in your cluster.
+Update the `version` field to `9.0.8`. Commit the changes and push to your Git repository. Your repository is synced with `ArgoCD` and the `MongoDB` CR is updated in your cluster.
 
 Now, `gitops` operator will detect the version changes and create a `VersionUpdate` MongoDBOpsRequest to update the `MongoDB` database version. List the resources created by `gitops` operator in the `demo` namespace.
 
 ```bash
 $ kubectl get mg,mongodb,mgops -n demo
 NAME                           VERSION   STATUS   AGE
-mongodb.kubedb.com/mg-gitops   8.0.17    Ready    46m
+mongodb.kubedb.com/mg-gitops   9.0.8    Ready    46m
 
 NAME                                  AGE
 mongodb.gitops.kubedb.com/mg-gitops   46m
@@ -567,7 +567,7 @@ Now, we are going to verify whether the `MongoDB`, `PetSet` and it's `Pod` have 
 
 ```bash
 $ kubectl get MongoDB -n demo mg-gitops -o=jsonpath='{.spec.version}{"\n"}'
-8.0.17
+9.0.8
 $ kubectl get petset -n demo mg-gitops -o=jsonpath='{.spec.template.spec.containers[0].image}{"\n"}'
 ghcr.io/appscode-images/mongo:8.0.17@sha256:b3e1ae71bd7df56b3497527f2b08549bfccb532d9e26df6d4a1331a71cd085db
 $ kubectl get pod -n demo mg-gitops-0 -o=jsonpath='{.spec.containers[0].image}{"\n"}'
@@ -586,7 +586,7 @@ metadata:
   name: mg-gitops
   namespace: demo
 spec:
-  version: "8.0.17"
+  version: "9.0.8"
   replicaSet: 
     name: "replicaset"
   replicas: 3
@@ -628,7 +628,7 @@ Now, `gitops` operator will detect the monitoring changes and create a `Restart`
 ```bash
 $ kubectl get mg,mongodb,mgops -n demo
 NAME                           VERSION   STATUS   AGE
-mongodb.kubedb.com/mg-gitops   8.0.17    Ready    52m
+mongodb.kubedb.com/mg-gitops   9.0.8    Ready    52m
 
 NAME                                  AGE
 mongodb.gitops.kubedb.com/mg-gitops   52m
@@ -707,7 +707,7 @@ metadata:
   name: mg-gitops
   namespace: demo
 spec:
-  version: "8.0.17"
+  version: "9.0.8"
   replicaSet: 
     name: "replicaset"
   replicas: 3
@@ -761,7 +761,7 @@ Now, `gitops` operator will detect the tls changes and create a `ReconfigureTLS`
 ```bash
 $ kubectl get mg,mongodb,mgops -n demo
 NAME                           VERSION   STATUS   AGE
-mongodb.kubedb.com/mg-gitops   8.0.17    Ready    20m
+mongodb.kubedb.com/mg-gitops   9.0.8    Ready    20m
 
 NAME                                  AGE
 mongodb.gitops.kubedb.com/mg-gitops   20m

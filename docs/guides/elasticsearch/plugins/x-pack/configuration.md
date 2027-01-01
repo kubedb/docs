@@ -92,7 +92,7 @@ metadata:
   name: config-elasticsearch
   namespace: demo
 spec:
-  version: xpack-9.2.3
+  version: xpack-9.5.3
   storage:
     storageClassName: "standard"
     accessModes:
@@ -143,7 +143,7 @@ spec:
     storageClassName: standard
   storageType: Durable
   deletionPolicy: Halt
-  version: xpack-9.2.3
+  version: xpack-9.5.3
 status:
   observedGeneration: 1$4210395375389091791
   phase: Running
@@ -172,7 +172,7 @@ KubeDB operator sets the `status.phase` to `Running` once the database is succes
 ```bash
 $ kubectl get es -n demo config-elasticsearch -o wide
 NAME                   VERSION   STATUS    AGE
-config-elasticsearch   xpack-9.2.3     Running   2m8s
+config-elasticsearch   xpack-9.5.3     Running   2m8s
 ```
 
 To connect to the elasticsearch node, we are going to use port forward to the elasticsearch pod. Run following command on a separate terminal,
@@ -268,7 +268,7 @@ $ curl --user "elastic:ruobj2eo" "localhost:9200/_nodes/_all/settings?pretty"
       "transport_address": "10.8.0.112:9300",
       "host": "10.8.0.112",
       "ip": "10.8.0.112",
-      "version": "xpack-9.2.3",
+      "version": "xpack-9.5.3",
       "build_flavor": "default",
       "build_type": "docker",
       "build_hash": "508c38a",

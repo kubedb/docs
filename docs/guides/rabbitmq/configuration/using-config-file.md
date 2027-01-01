@@ -88,7 +88,7 @@ metadata:
   name: rm-custom-config
   namespace: demo
 spec:
-  version: "4.2.4"
+  version: "4.4.1"
   replicas: 1
   configuration:
     secretName: rm-configuration

@@ -37,7 +37,7 @@ spec:
   databaseRef:
     name: sdb
   updateVersion:
-    targetVersion: 8.9.3
+    targetVersion: 9.0.49
   timeout: 5m
   apply: IfReady
 ```

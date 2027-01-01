@@ -74,7 +74,7 @@ metadata:
   name: redis
   namespace: redis
 spec:
-  version: 8.2.2
+  version: 8.2.13
   mode: Cluster
   cluster:
     shards: 3
@@ -116,7 +116,7 @@ See the setup is ready.
 ```bash
 $ kubectl get redis,petset,pods -n redis
 NAME                     VERSION   STATUS   AGE
-redis.kubedb.com/redis   8.2.2     Ready    5m25s
+redis.kubedb.com/redis   8.2.13    Ready    5m25s
 
 NAME                                        AGE
 petset.apps.k8s.appscode.com/redis-shard0   5m21s

@@ -57,7 +57,7 @@ metadata:
   name: redis-instance
   namespace: demo
 spec:
-  version: 8.2.2
+  version: 8.2.13
   mode: Cluster
   cluster:
     shards: 3
@@ -112,7 +112,7 @@ Wait until the Redis resource is Ready:
 
 ```bash
 kubectl get rd -n demo
-# expect: redis-instance  8.2.2  Ready
+# expect: redis-instance  8.2.13  Ready
 ```
 
 ## Verify ACLs inside Redis

@@ -58,7 +58,7 @@ Docker hub repositories:
     apiVersion: catalog.kubedb.com/v1alpha1
     kind: MariaDBVersion
     metadata:
-      name: 12.3.2
+      name: 13.1.2
     spec:
       coordinator:
         image: PRIVATE_REGISTRY/mariadb-coordinator:v0.40.0
@@ -74,7 +74,7 @@ Docker hub repositories:
           runAsUser: 995
       podSecurityPolicies:
         databasePolicyName: maria-db
-      version: 12.3.2
+      version: 13.1.2
     ```
 
 - To keep things isolated, this tutorial uses a separate namespace called `demo` throughout this tutorial. Run the following command to prepare your cluster for this tutorial:
@@ -119,7 +119,7 @@ metadata:
   name: md-pvt-reg
   namespace: demo
 spec:
-  version: "12.3.2"
+  version: "13.1.2"
   storage:
     storageClassName: "standard"
     accessModes:

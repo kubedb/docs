@@ -92,7 +92,7 @@ metadata:
   name: md-standalone-tls
   namespace: demo
 spec:
-  version: "12.3.2"
+  version: "13.1.2"
   storageType: Durable
   storage:
     storageClassName: "standard"
@@ -144,7 +144,7 @@ Now, wait for `MariaDB` going on `Running` state and also wait for `PetSet` and 
 ```bash
 $ kubectl get mariadb -n demo md-standalone-tls
 NAME             VERSION   STATUS   AGE
-md-standalone-tls   12.3.2    Ready    5m48s
+md-standalone-tls   13.1.2    Ready    5m48s
 
 $ kubectl get petset -n demo md-standalone-tls
 NAME             READY   AGE
@@ -280,7 +280,7 @@ metadata:
   name: md-cluster-tls
   namespace: demo
 spec:
-  version: "12.3.2"
+  version: "13.1.2"
   replicas: 3
   storageType: Durable
   storage:
@@ -322,7 +322,7 @@ Now, wait for `MariaDB` going on `Running` state and also wait for `PetSet` and 
 ```bash
 $ kubectl get mariadb -n demo md-cluster-tls
 NAME             VERSION   STATUS   AGE
-md-cluster-tls   12.3.2    Ready    2m49s
+md-cluster-tls   13.1.2    Ready    2m49s
 
 $ kubectl get pod -n demo | grep md-cluster-tls
 md-cluster-tls-0   1/1     Running   0          3m29s

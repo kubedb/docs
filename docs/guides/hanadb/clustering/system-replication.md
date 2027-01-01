@@ -44,7 +44,7 @@ metadata:
   name: hanadb-cluster
   namespace: demo
 spec:
-  version: "2.0.82"
+  version: "2.0.88"
   replicas: 2
   storageType: Durable
   topology:
@@ -94,7 +94,7 @@ Wait until `hanadb-cluster` is `Ready`:
 ```bash
 $ kubectl get hanadb.kubedb.com -n demo hanadb-cluster
 NAME             VERSION   STATUS   AGE
-hanadb-cluster   2.0.82    Ready    12m
+hanadb-cluster   2.0.88    Ready    12m
 ```
 
 KubeDB labels each pod with its role (`kubedb.com/role`). Note the `hanadb-cluster-arbiter-0` pod —
