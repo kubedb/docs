@@ -242,4 +242,5 @@ namespace "demo" deleted
 ## Next Steps
 
 - Learn how to [run a DB2 HADR cluster](/docs/guides/db2/clustering/hadr-cluster.md).
+- Detail concepts of the [DB2 object](/docs/guides/db2/concepts/db2.md).
 - Want to hack on KubeDB? Check our [contribution guidelines](/docs/CONTRIBUTING.md).

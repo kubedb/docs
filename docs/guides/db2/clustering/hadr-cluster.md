@@ -289,6 +289,7 @@ $ kubectl wait db2 -n demo db2-hadr --for=condition=HADRUnreplicatedDatabases --
 db2.kubedb.com/db2-hadr condition met
 
 $ kubectl get db2 -n demo db2-hadr -o jsonpath='{.status.conditions[?(@.type=="HADRUnreplicatedDatabases")].message}{"\n"}'
+HR is not HADR-protected and will not survive a failover; add to spec.hadr.databases to protect
 ```
 
 A database that you create by hand with `db2 create database` is **not** replicated either, and is not available after a failover. KubeDB lists all such databases in the `HADRUnreplicatedDatabases` condition.
