@@ -41,7 +41,7 @@ This tutorial will show you how to use KubeDB to run a Db2 High Availability Dis
 
 ## How It Works
 
-`spec.replicas` alone decides whether a `DB2` is standalone or clustered:
+`spec.replicas` decides whether a `DB2` is standalone or clustered:
 
 | `spec.replicas` | Result                                                                    |
 |:---------------:|---------------------------------------------------------------------------|
@@ -54,6 +54,8 @@ This tutorial will show you how to use KubeDB to run a Db2 High Availability Dis
 - **Auxiliary standbys** always replicate in `SUPERASYNC` mode. This is a Db2 rule. They stay in the `REMOTE_CATCHUP` state, never `PEER`.
 
 Db2 replicates each database separately, so you list the databases to protect in `spec.hadr.databases`. KubeDB creates them on the primary, copies them to every standby, and always keeps all of them primary on the same pod.
+
+> Always set `spec.hadr` when `spec.replicas` is `2` or more. `hadr: {}` is enough to use the defaults. Without `spec.hadr` the pods are created, but nothing is replicated between them.
 
 ## Find Available DB2 Versions
 
@@ -73,7 +75,7 @@ If this prints nothing, upgrade the KubeDB catalog.
 
 ## Deploy a DB2 HADR Cluster
 
-Below is the `DB2` object created in this tutorial:
+Below is the `DB2` object created in this tutorial. To learn about all the fields, see the [DB2 concept](/docs/guides/db2/concepts/db2.md).
 
 ```yaml
 apiVersion: kubedb.com/v1alpha2
@@ -259,11 +261,37 @@ From inside the Kubernetes cluster, applications connect to `db2-hadr.demo.svc:5
 
 ## Add or Remove a Replicated Database
 
-To replicate another database, add its name to `spec.hadr.databases`. KubeDB creates it on the primary, if it does not exist, and copies it to every standby.
+To replicate another database, add its name to `spec.hadr.databases`. KubeDB creates the database on the primary, if it does not exist, and copies it to every standby. The patch replaces the whole list, so it must also have the databases that are already there:
 
-A database that you create by hand with `db2 create database` is **not** replicated and is not available after a failover. KubeDB lists such databases in the `HADRUnreplicatedDatabases` condition.
+```bash
+$ kubectl patch db2 -n demo db2-hadr --type=merge -p '{"spec":{"hadr":{"databases":[{"name":"TESTDB"},{"name":"SALES"},{"name":"HR"}]}}}'
+db2.kubedb.com/db2-hadr patched
 
-When you remove a name from the list, KubeDB stops replicating that database. Its data stays on the primary, and the copies on the standbys are dropped.
+$ kubectl wait db2 -n demo db2-hadr --for=condition=HADRPeer=false --timeout=5m
+db2.kubedb.com/db2-hadr condition met
+
+$ kubectl wait db2 -n demo db2-hadr --for=condition=HADRPeer --timeout=20m
+db2.kubedb.com/db2-hadr condition met
+
+$ kubectl exec -n demo db2-hadr-1 -c db2 -- su - db2inst1 -c "db2pd -db HR -hadr" | grep -E "HADR_ROLE|HADR_STATE|HADR_CONNECT_STATUS "
+                            HADR_ROLE = STANDBY
+                           HADR_STATE = PEER
+                  HADR_CONNECT_STATUS = CONNECTED
+```
+
+When you remove a name from the list, KubeDB stops replicating that database. Its data stays on the primary, and the copies on the standbys are dropped:
+
+```bash
+$ kubectl patch db2 -n demo db2-hadr --type=merge -p '{"spec":{"hadr":{"databases":[{"name":"TESTDB"},{"name":"SALES"}]}}}'
+db2.kubedb.com/db2-hadr patched
+
+$ kubectl wait db2 -n demo db2-hadr --for=condition=HADRUnreplicatedDatabases --timeout=5m
+db2.kubedb.com/db2-hadr condition met
+
+$ kubectl get db2 -n demo db2-hadr -o jsonpath='{.status.conditions[?(@.type=="HADRUnreplicatedDatabases")].message}{"\n"}'
+```
+
+A database that you create by hand with `db2 create database` is **not** replicated either, and is not available after a failover. KubeDB lists all such databases in the `HADRUnreplicatedDatabases` condition.
 
 ## Scale the Cluster
 

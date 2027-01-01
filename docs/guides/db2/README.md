@@ -33,10 +33,13 @@ aliases:
 
 ## Supported DB2 Versions
 
-KubeDB supports HADR clustering on Db2 `11.5.8.0`. Run `kubectl get db2versions` to see the versions available in your cluster.
+KubeDB supports Db2 `11.5.8.0`, both standalone and as an HADR cluster. Run `kubectl get db2versions` to see the versions available in your cluster.
 
 ## User Guide
 
+- [Quickstart Guide](/docs/guides/db2/quickstart/quickstart.md): run a standalone DB2 database with KubeDB.
 - [Run a DB2 HADR cluster](/docs/guides/db2/clustering/hadr-cluster.md) with KubeDB.
 - [Failover](/docs/guides/db2/failover/failover.md) in a DB2 HADR cluster.
+- Detail concepts of the [DB2 object](/docs/guides/db2/concepts/db2.md).
+- Detail concepts of the [DB2Version object](/docs/guides/db2/concepts/catalog.md).
 - Want to hack on KubeDB? Check our [contribution guidelines](/docs/CONTRIBUTING.md).
