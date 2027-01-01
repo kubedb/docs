@@ -1,0 +1,36 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: db2-client
+  namespace: demo
+spec:
+  restartPolicy: Never
+  containers:
+    - name: client
+      image: python:3.12
+      env:
+        - name: DB2_USER
+          valueFrom:
+            secretKeyRef:
+              name: db2-quickstart-auth
+              key: username
+        - name: DB2_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: db2-quickstart-auth
+              key: password
+      command:
+        - bash
+        - -c
+        - |
+          pip install -q --disable-pip-version-check --root-user-action=ignore ibm_db
+          python - <<EOF
+          import os, ibm_db_dbi
+          conn = ibm_db_dbi.connect(
+              "DATABASE=TESTDB;HOSTNAME=db2-quickstart.demo.svc;PORT=50000;PROTOCOL=TCPIP;"
+              f"UID={os.environ['DB2_USER']};PWD={os.environ['DB2_PASSWORD']}")
+          cur = conn.cursor()
+          cur.execute("select id, artist from music order by id")
+          for row in cur.fetchall():
+              print(row)
+          EOF
