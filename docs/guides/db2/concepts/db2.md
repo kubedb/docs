@@ -103,7 +103,9 @@ The maximum is `4`, because Db2 supports up to three standbys.
 
 ### spec.hadr
 
-`spec.hadr` configures High Availability Disaster Recovery (HADR) replication. Always set it when `spec.replicas` is `2` or more. `hadr: {}` is enough to use the defaults. Without it the pods are created, but nothing is replicated between them, and the database does not become `Ready`. It is rejected when `spec.replicas` is `1`, because a standalone database has no standby to replicate to. To learn how a cluster works, see the [HADR cluster guide](/docs/guides/db2/clustering/hadr-cluster.md).
+`spec.hadr` configures High Availability Disaster Recovery (HADR) replication. If you don't set it and `spec.replicas` is `2` or more, KubeDB adds it with the default values. It is rejected when `spec.replicas` is `1`, because a standalone database has no standby to replicate to. So remove `spec.hadr` when you scale a cluster down to `1`. To learn how a cluster works, see the [HADR cluster guide](/docs/guides/db2/clustering/hadr-cluster.md).
+
+> An older KubeDB version may have created a `DB2` with several pods and no `spec.hadr`. Each of those pods has its own separate database. KubeDB does not add `spec.hadr` there, because replication replaces the data on every pod except the primary. Back up the data that you need, then set `hadr: {}` yourself.
 
 #### spec.hadr.databases
 
@@ -167,7 +169,7 @@ With `externallyManaged: true`, KubeDB reads the Secret but never changes or del
 
 ### spec.storageType
 
-`spec.storageType` specifies the type of storage. The default value is `Durable`, which stores the data in a PVC. `Ephemeral` is not supported for DB2 yet: KubeDB accepts it, but cannot create the pods.
+`spec.storageType` specifies the type of storage. The default value is `Durable`, which stores the data in a PVC. With `Ephemeral` the data is stored in an `emptyDir` volume and is lost when the pod is deleted, so use it only for testing. `spec.storage` is optional then. If you set it, the requested size is the limit of the volume.
 
 ### spec.storage
 
@@ -238,7 +240,7 @@ If you set your own ServiceAccount, you must create it yourself. KubeDB binds it
 
 `Halt` keeps the PVCs and the Secret, so that you can create the same `DB2` object again with its data.
 
-> `DoNotTerminate` is accepted too, but it does not block the deletion of a `DB2` object. It behaves like `Halt`.
+`DoNotTerminate` blocks the deletion of the `DB2` object. To delete it, change `spec.deletionPolicy` first.
 
 ## DB2 Status
 
@@ -257,6 +259,7 @@ If you set your own ServiceAccount, you must create it yourself. KubeDB binds it
 |-----------------------|-----------------------------------------------|
 | `ProvisioningStarted` | KubeDB has started to create the database     |
 | `ReplicaReady`        | All pods are ready                            |
+| `ArchiveLoggingReady` | Archive logging is on. Standalone only        |
 | `AcceptingConnection` | The database accepts connections              |
 | `Ready`               | The health checks pass                        |
 | `Provisioned`         | The database was created successfully         |

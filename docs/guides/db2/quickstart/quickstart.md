@@ -113,13 +113,6 @@ $ kubectl wait db2 -n demo db2-quickstart --for=jsonpath='{.status.phase}'=Ready
 db2.kubedb.com/db2-quickstart condition met
 ```
 
-Right after that, KubeDB turns on archive logging, which backups and HADR need. For this it takes the database offline once for a short time. Wait until that is done before you use the database for the first time:
-
-```bash
-$ until kubectl exec -n demo db2-quickstart-0 -c db2 -- su - db2inst1 -c "db2 connect to TESTDB >/dev/null; db2 get db cfg for TESTDB show detail | grep LOGARCHMETH1" 2>/dev/null | grep "= DISK"; do sleep 5; done
- First log archive method                 (LOGARCHMETH1) = DISK:/database/logs/       DISK:/database/logs/
-```
-
 ## Explore the Created Resources
 
 KubeDB creates the following resources:
@@ -159,6 +152,7 @@ ProvisioningStarted=True DatabaseProvisioningStartedSuccessfully: The KubeDB ope
 ReplicaReady=True AllReplicasReady: All replicas are ready
 AcceptingConnection=True AcceptingConnection: The DB2/db2-quickstart is accepting connection
 Ready=True AllReplicasReady: DB is ready because of server getting Online and Running state
+ArchiveLoggingReady=True ArchiveLoggingEnabled: archive logging is on
 Provisioned=True DatabaseSuccessfullyProvisioned: The DB2: demo/db2-quickstart is successfully provisioned and ready.
 ```
 
@@ -289,6 +283,8 @@ A standalone database is not available while its pod restarts. If you need a dat
 | `Halt`             | kept    | kept    |
 | `Delete` (default) | deleted | kept    |
 | `WipeOut`          | deleted | deleted |
+
+`DoNotTerminate` blocks the deletion of the `DB2` object.
 
 To remove everything, set it to `WipeOut` first:
 

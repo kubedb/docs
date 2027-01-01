@@ -55,7 +55,7 @@ This tutorial will show you how to use KubeDB to run a Db2 High Availability Dis
 
 Db2 replicates each database separately, so you list the databases to protect in `spec.hadr.databases`. KubeDB creates them on the primary, copies them to every standby, and always keeps all of them primary on the same pod.
 
-> Always set `spec.hadr` when `spec.replicas` is `2` or more. `hadr: {}` is enough to use the defaults. Without `spec.hadr` the pods are created, but nothing is replicated between them.
+> `spec.hadr` is optional. If you don't set it and `spec.replicas` is `2` or more, KubeDB adds it with the default values.
 
 ## Find Available DB2 Versions
 
