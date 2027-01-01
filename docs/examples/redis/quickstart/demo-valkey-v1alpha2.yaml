@@ -4,7 +4,7 @@ metadata:
   name: valkey-quickstart
   namespace: demo
 spec:
-  version: valkey-8.1.1
+  version: valkey-8.1.13
   storageType: Durable
   storage:
     storageClassName: "standard"

@@ -88,7 +88,7 @@ metadata:
   name: es-topology
   namespace: es-demo
 spec:
-  version: xpack-9.2.3
+  version: xpack-9.5.3
   topology:
     master:
       replicas: 3
@@ -144,7 +144,7 @@ $ watch kubectl get elasticsearch,petset,pods -n es-demo
 ```bash
 $ kubectl get elasticsearch,petset,pods -n es-demo
 NAME                                   VERSION       STATUS   AGE
-elasticsearch.kubedb.com/es-topology   xpack-9.2.3   Ready    16m
+elasticsearch.kubedb.com/es-topology   xpack-9.5.3   Ready    16m
 
 NAME                                              AGE
 petset.apps.k8s.appscode.com/es-topology-data     16m

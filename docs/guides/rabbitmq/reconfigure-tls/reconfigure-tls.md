@@ -48,7 +48,7 @@ metadata:
   name: rm
   namespace: demo
 spec:
-  version: "4.2.4"
+  version: "4.4.1"
   replicas: 3
   storage:
     storageClassName: "standard"
@@ -71,7 +71,7 @@ Now, wait until `rm` has status `Ready`. i.e,
 ```bash
 $ kubectl get rm -n demo
 NAME    VERSION    STATUS    AGE
-rm      4.2.4     Ready     10m
+rm      4.4.1     Ready     10m
 
 
 ```bash

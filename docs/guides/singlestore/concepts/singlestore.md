@@ -26,7 +26,7 @@ metadata:
   name: sdb-sample
   namespace: demo
 spec:
-  version: "8.9.3"
+  version: "9.0.49"
   topology:
     aggregator:
       replicas: 2
@@ -124,7 +124,7 @@ spec:
 - `8.1.32`
 - `8.5.7`, `8.5.30`
 - `8.7.10`, `8.7.21`
-- `8.9.3`
+- `8.9.3`, `9.0.49`
 
 ### spec.topology
 
@@ -244,7 +244,7 @@ metadata:
   name: sdb
   namespace: demo
 spec:
-  version: 8.9.3
+  version: 9.0.49
   init:
     script:
       configMap:

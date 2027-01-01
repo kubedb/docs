@@ -52,7 +52,7 @@ metadata:
   name: milvus-cluster
   namespace: demo
 spec:
-  version: "2.6.11"
+  version: "3.0.7"
   objectStorage:
     configSecret:
       name: "milvus-cluster-storage-config"
@@ -84,8 +84,8 @@ KubeDB first brings up the internal etcd (`milvus-cluster-etcd`, three pods), th
 ```bash
 $ kubectl get milvuses.kubedb.com -n demo milvus-cluster -w
 NAME             VERSION   STATUS         AGE
-milvus-cluster   2.6.11    Provisioning   20s
-milvus-cluster   2.6.11    Ready          3m
+milvus-cluster   3.0.7    Provisioning   20s
+milvus-cluster   3.0.7    Ready          3m
 ```
 
 ## Verify the Created Resources

@@ -30,9 +30,9 @@ As with all other Kubernetes objects, a `QdrantVersion` needs `apiVersion`, `kin
 apiVersion: catalog.kubedb.com/v1alpha1
 kind: QdrantVersion
 metadata:
-  name: "1.17.0"
+  name: "1.20.3"
 spec:
-  version: "1.17.0"
+  version: "1.20.3"
   db:
     image: "qdrant/qdrant:v1.17.0"
   deprecated: false

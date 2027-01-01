@@ -36,7 +36,7 @@ The target database Service can exist before the actions finish. Applications an
 - Read the [branching overview](/docs/operatormanual/branching/overview.md) to understand how branches work.
 - Complete the [single-cluster Courier installation](/docs/operatormanual/branching/setup.md#single-cluster-installation), including KubeDB and the Branch CRD.
 - Have a working Ceph RBD StorageClass with copy-on-write cloning and a compatible snapshot class. See [snapshot configuration](/docs/operatormanual/branching/snapshots.md).
-- Ensure PostgreSQL version `18.3` is available in the installed KubeDB catalog, and use branching-capable KubeDB and database images.
+- Ensure PostgreSQL version `19.0` is available in the installed KubeDB catalog, and use branching-capable KubeDB and database images.
 - Run the commands below against the same Kubernetes context. Your account must be able to create databases and Branches, inspect Jobs and pods, and open a shell in the database pods.
 
 The examples use the StorageClass name `ceph-rbd`. Substitute your Ceph RBD class consistently in the source and Branch manifests. The namespaces are `demo` for the source and `dev` for the target; use the database names below for this tutorial only.
@@ -59,7 +59,7 @@ metadata:
   name: pa-source
   namespace: demo
 spec:
-  version: "18.3"
+  version: "19.0"
   replicas: 3
   standbyMode: Hot
   storageType: Durable

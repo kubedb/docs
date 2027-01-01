@@ -4,7 +4,7 @@ metadata:
   name: px-pvt-reg
   namespace: demo
 spec:
-  version: "8.4.3"
+  version: "9.7.2"
   storage:
     storageClassName: "standard"
     accessModes:

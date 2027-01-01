@@ -118,7 +118,7 @@ metadata:
   name: redis-pvt-reg
   namespace: demo
 spec:
-  version: 8.2.2
+  version: 8.2.13
   storage:
     storageClassName: "standard"
     accessModes:

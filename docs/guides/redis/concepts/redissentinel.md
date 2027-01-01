@@ -31,7 +31,7 @@ metadata:
 spec:
   autoOps:
     disabled: true
-  version: 8.2.2
+  version: 8.2.13
   replicas: 3
   disableAuth: false
   authSecret:
@@ -123,7 +123,7 @@ AutoOps is an optional field to control the generation of version update & TLS-r
 
 - `6.2.14`, `6.2.14` `6.2.14`
 - `7.0.4`, `7.0.14`, `7.0.6`
-- `valkey-7.2.5`, `valkey-7.2.9`, `valkey-8.0.3`, `valkey-8.1.1`
+- `valkey-7.2.5`, `valkey-7.2.9`, `valkey-8.0.3`, `valkey-8.1.13`
 
 ### spec.disableAuth
 
@@ -399,7 +399,7 @@ metadata:
   name: redis1
   namespace: demo
 spec:
-  version: 8.2.2
+  version: 8.2.13
   replicas: 3
   sentinelRef:
     name: sentinel1

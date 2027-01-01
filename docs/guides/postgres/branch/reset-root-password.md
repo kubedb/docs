@@ -23,7 +23,7 @@ This tutorial demonstrates a same-cluster PostgreSQL branch in a different names
 - Read the [branching overview](/docs/operatormanual/branching/overview.md) to understand how branches work.
 - Complete the [single-cluster Courier installation](/docs/operatormanual/branching/setup.md#single-cluster-installation), including KubeDB and the Branch CRD.
 - Have a working Ceph RBD StorageClass supporting copy-on-write cloning and a compatible snapshot class. See [snapshot configuration](/docs/operatormanual/branching/snapshots.md).
-- Ensure PostgreSQL version `18.3` is available in the installed KubeDB catalog, and use branching-capable KubeDB and database images.
+- Ensure PostgreSQL version `19.0` is available in the installed KubeDB catalog, and use branching-capable KubeDB and database images.
 - Run the commands against the same Kubernetes context. Your account must be able to create databases and Branches, read auth Secrets, inspect pods, and open a shell in database pods.
 - Allow the source pod to connect to the source and branch database Services on port `5432` for the authentication checks.
 
@@ -47,7 +47,7 @@ metadata:
   name: reset-source
   namespace: demo
 spec:
-  version: "18.3"
+  version: "19.0"
   replicas: 3
   standbyMode: Hot
   storageType: Durable

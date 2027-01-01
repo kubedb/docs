@@ -53,7 +53,7 @@ metadata:
   name: coreos-prom-md
   namespace: demo
 spec:
-  version: "12.3.2"
+  version: "13.1.2"
   deletionPolicy: WipeOut
   storage:
     accessModes:

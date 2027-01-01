@@ -178,7 +178,7 @@ Open a `psql` session on the primary pod:
 
 ```bash
 $ kubectl exec -it -n demo pg-extensions-0 -c postgres -- psql -U postgres
-psql (18.3)
+psql (19.0)
 Type "help" for help.
 
 postgres=#
@@ -358,11 +358,11 @@ PostgresVersion of the same PostgreSQL version (so the coordinator/init/exporter
 your operator) and change **only** `metadata.name` and `spec.db.image`:
 
 ```bash
-# start from the official 18.3 version already in your cluster
-$ kubectl get postgresversion 18.3 -o yaml > 18.3-ext.yaml
+# start from the official 19.0 version already in your cluster
+$ kubectl get postgresversion 19.0 -o yaml > 18.3-ext.yaml
 
 # then edit 18.3-ext.yaml:
-#   metadata.name:   18.3   ->   18.3-ext
+#   metadata.name:   19.0   ->   18.3-ext
 #   spec.db.image:   ghcr.io/appscode-images/postgres:18.3-alpine
 #                ->  ghcr.io/appscode-images/postgres:18.3-alpine-ext
 # and remove the runtime fields (status, resourceVersion, uid, creationTimestamp, managedFields)

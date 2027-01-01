@@ -85,7 +85,7 @@ metadata:
   name: qdrant-tls
   namespace: demo
 spec:
-  version: "1.17.0"
+  version: "1.20.3"
   mode: Distributed
   replicas: 3
   tls:
@@ -124,7 +124,7 @@ $ watch -n 3 kubectl get qdrant -n demo qdrant-tls
 Every 3.0s: kubectl get qdrant -n demo qdrant-tls
 
 NAME          VERSION   STATUS   AGE
-qdrant-tls    1.17.0    Ready    7m
+qdrant-tls    1.20.3    Ready    7m
 
 $ watch -n 3 kubectl get pods -n demo -l app.kubernetes.io/instance=qdrant-tls
 Every 3.0s: kubectl get pods -n demo -l app.kubernetes.io/instance=qdrant-tls

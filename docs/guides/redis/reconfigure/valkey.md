@@ -40,7 +40,7 @@ Now, we are going to deploy a `Redis` database using a supported version by `Kub
 
 ### Prepare Valkey Database
 
-Now, we are going to deploy a `Valkey` database with version `valkey-8.1.1`.
+Now, we are going to deploy a `Valkey` database with version `valkey-8.1.13`.
 
 ### Deploy Valkey
 
@@ -68,7 +68,7 @@ metadata:
   name: sample-redis
   namespace: demo
 spec:
-  version: "valkey-8.1.1"
+  version: "valkey-8.1.13"
   storageType: Durable
   storage:
     storageClassName: "standard"
@@ -93,7 +93,7 @@ Now, wait until `sample-redis` has status `Ready`. i.e,
 ```bash
 $ kubectl get rd -n demo
 NAME            VERSION           STATUS    AGE
-sample-redis    valkey-8.1.1      Ready     23s
+sample-redis    valkey-8.1.13     Ready     23s
 ```
 
 Now, we will check if the database has started with the custom configuration we have provided.

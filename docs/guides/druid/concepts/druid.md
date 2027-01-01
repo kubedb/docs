@@ -164,7 +164,7 @@ spec:
         labels:
           release: prometheus
         interval: 10s
-  version: 36.0.0
+  version: 39.0.0
 ```
 
 ### spec.version
@@ -174,7 +174,7 @@ spec:
 - `28.0.1`
 - `30.0.1`
 - `31.0.0`
-- `36.0.0`
+- `36.0.0`, `39.0.0`
 
 ### spec.replicas
 

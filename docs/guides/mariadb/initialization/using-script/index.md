@@ -59,7 +59,7 @@ metadata:
   name: sample-mariadb
   namespace: demo
 spec:
-  version: "12.3.2"
+  version: "13.1.2"
   storage:
     storageClassName: "standard"
     accessModes:
@@ -113,7 +113,7 @@ spec:
     storageClassName: standard
   storageType: Durable
   deletionPolicy: WipeOut
-  version: 12.3.2
+  version: 13.1.2
 status:
   ...
   phase: Ready

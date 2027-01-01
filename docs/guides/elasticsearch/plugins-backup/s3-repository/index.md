@@ -116,7 +116,7 @@ spec:
     name: es-secure-settings
   enableSSL: true
   # we are using ElasticsearchVersion with pre-installed s3 repository plugin
-  version: xpack-9.2.3
+  version: xpack-9.5.3
   storageType: Durable
   replicas: 3
   storage:
@@ -138,9 +138,9 @@ elasticsearch.kubedb.com/sample-es created
 ```bash
 $ kubectl get es -n demo -w
 NAME        VERSION               STATUS   AGE
-sample-es   xpack-9.2.3            0s
-sample-es   xpack-9.2.3   Provisioning   19s
-sample-es   xpack-9.2.3   Ready          41s
+sample-es   xpack-9.5.3            0s
+sample-es   xpack-9.5.3   Provisioning   19s
+sample-es   xpack-9.5.3   Ready          41s
 ```
 
 ### Populate Data

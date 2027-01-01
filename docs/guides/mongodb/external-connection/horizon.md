@@ -295,7 +295,7 @@ spec:
       apiGroup: cert-manager.io
       kind: Issuer
       name: mongo-ca-issuer
-  version: "8.0.17"
+  version: "9.0.8"
 ```
 
 Here,

@@ -31,7 +31,7 @@ metadata:
 spec:
   autoOps:
     disabled: true
-  version: 8.2.2
+  version: 8.2.13
   mode: Cluster
   cluster:
     shards: 3
@@ -144,7 +144,7 @@ AutoOps is an optional field to control the generation of version update & TLS-r
 - `4.0.11`, `5.0.14`
 - `6.0.20`, `6.2.14`
 - `7.0.14`, `7.0.15`, `7.2.3`, `7.2.4`
-- `valkey-7.2.5`, `valkey-7.2.9`, `valkey-8.0.3`, `valkey-8.1.1`
+- `valkey-7.2.5`, `valkey-7.2.9`, `valkey-8.0.3`, `valkey-8.1.13`
 ### spec.mode
 
 `spec.mode` specifies the mode in which Redis server instance(s) will be deployed. The possible values are either `"Standalone"`, `"Cluster"` and `"Sentinel""`. The default value is `"Standalone"`.

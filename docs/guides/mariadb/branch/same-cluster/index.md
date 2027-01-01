@@ -23,7 +23,7 @@ The branch accepts independent reads and writes without changing the source data
 - Read the [branching overview](/docs/operatormanual/branching/overview.md) to understand how branches work.
 - Complete [Courier setup](/docs/operatormanual/branching/setup.md#single-cluster-installation), including KubeDB and the Branch CRD.
 - Have a working Ceph RBD StorageClass supporting copy-on-write cloning and a compatible snapshot class. See [snapshot configuration](/docs/operatormanual/branching/snapshots.md).
-- Ensure MariaDB version `12.3.2` is available in the installed KubeDB catalog and use branching-capable KubeDB and database images.
+- Ensure MariaDB version `13.1.2` is available in the installed KubeDB catalog and use branching-capable KubeDB and database images.
 - Run the commands against the same Kubernetes context.
 
 The manifests use the StorageClass name `ceph-rbd`; substitute your Ceph RBD class consistently. Your account must be able to create databases and Branches, inspect their resources, and open a shell in the database pods. The source lives in `demo`, and the target lives in `dev`.
@@ -46,7 +46,7 @@ metadata:
   name: mariadb-source
   namespace: demo
 spec:
-  version: "12.3.2"
+  version: "13.1.2"
   replicas: 3
   topology:
     mode: GaleraCluster

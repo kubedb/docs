@@ -29,7 +29,7 @@ metadata:
   name: ch
   namespace: demo
 spec:
-  version: 26.2.6
+  version: 26.8.57
   authSecret:
     kind: Secret
     name: clickhouse-auth
@@ -99,7 +99,7 @@ spec:
 - `24.4.1`
 - `25.7.1`
 - `25.12.3`
-- `26.2.6`
+- `26.2.6`, `26.8.57`
 
 ### spec.replicas
 

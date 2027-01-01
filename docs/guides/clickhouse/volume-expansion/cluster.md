@@ -56,7 +56,7 @@ longhorn-static        driver.longhorn.io      Delete          Immediate        
 
 We can see from the output the `longhorn` storage class has `ALLOWVOLUMEEXPANSION` field as true. So, this storage class supports volume expansion. We can use it.
 
-Now, we are going to deploy a `ClickHouse` combined cluster with version `26.2.6`.
+Now, we are going to deploy a `ClickHouse` combined cluster with version `26.8.57`.
 
 ### Deploy ClickHouse
 
@@ -69,7 +69,7 @@ metadata:
   name: clickhouse-prod
   namespace: demo
 spec:
-  version: 26.2.6
+  version: 26.8.57
   clusterTopology:
     clickHouseKeeper:
       externallyManaged: false

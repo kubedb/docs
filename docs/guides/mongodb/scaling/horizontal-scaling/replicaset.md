@@ -43,7 +43,7 @@ Here, we are going to deploy a  `MongoDB` replicaset using a supported version b
 
 ### Prepare MongoDB Replicaset Database
 
-Now, we are going to deploy a `MongoDB` replicaset database with version `8.0.17`.
+Now, we are going to deploy a `MongoDB` replicaset database with version `9.0.8`.
 
 ### Deploy MongoDB replicaset 
 
@@ -56,7 +56,7 @@ metadata:
   name: mg-replicaset
   namespace: demo
 spec:
-  version: "8.0.17"
+  version: "9.0.8"
   replicaSet: 
     name: "replicaset"
   replicas: 3

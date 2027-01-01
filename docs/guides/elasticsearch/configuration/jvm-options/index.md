@@ -85,7 +85,7 @@ spec:
   configuration:
     secretName: es-custom-config
   enableSSL: false 
-  version: opensearch-3.4.0
+  version: opensearch-3.10.1
   storageType: Durable
   deletionPolicy: WipeOut
   topology:
@@ -133,7 +133,7 @@ Wait for the Elasticsearch to become ready:
 ```bash
 $ kubectl get elasticsearch -n demo -w
 NAME          VERSION             STATUS         AGE
-es-test       opensearch-3.4.0   Provisioning   12s
-es-test       opensearch-3.4.0   Provisioning   2m2s
-es-test       opensearch-3.4.0   Ready          2m2s
+es-test       opensearch-3.10.1  Provisioning   12s
+es-test       opensearch-3.10.1  Provisioning   2m2s
+es-test       opensearch-3.10.1  Ready          2m2s
 ```

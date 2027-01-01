@@ -79,7 +79,7 @@ spec:
       name: kafka-ca-issuer
       kind: Issuer
   replicas: 3
-  version: 4.2.0
+  version: 4.4.0
   storage:
     storageClassName: "local-path"
     accessModes:
@@ -121,7 +121,7 @@ Wait for it to be `Ready`:
 ```bash
 $ kubectl get kafka -n demo kafka
 NAME    VERSION   STATUS   AGE
-kafka   4.2.0     Ready    5m
+kafka   4.4.0     Ready    5m
 ```
 
 KubeDB creates a stats service named `{kafka-name}-stats` for monitoring:

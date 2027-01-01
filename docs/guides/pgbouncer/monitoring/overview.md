@@ -54,7 +54,7 @@ metadata:
   namespace: demo
 spec:
   replicas: 2
-  version: "1.24.0"
+  version: "1.26.2"
   database:
     syncUsers: true
     databaseName: "postgres"

@@ -50,7 +50,7 @@ milvus.kubedb.com/milvus-standalone created
 
 $ kubectl get milvuses.kubedb.com -n demo milvus-standalone
 NAME                VERSION   STATUS   AGE
-milvus-standalone   2.6.11    Ready    2m
+milvus-standalone   3.0.7    Ready    2m
 ```
 
 ### Apply the Reconfigure OpsRequest

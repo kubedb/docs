@@ -43,7 +43,7 @@ Here, we are going to deploy a `Qdrant` database using a supported version by `K
 
 ### Deploy Qdrant Database
 
-In this section, we are going to deploy a Qdrant database with version `1.17.0`. Then, in the next section we will set up autoscaling for this database using `QdrantAutoscaler` CRD. Below is the YAML of the `Qdrant` CR that we are going to create:
+In this section, we are going to deploy a Qdrant database with version `1.20.3`. Then, in the next section we will set up autoscaling for this database using `QdrantAutoscaler` CRD. Below is the YAML of the `Qdrant` CR that we are going to create:
 
 ```yaml
 apiVersion: kubedb.com/v1alpha2
@@ -52,7 +52,7 @@ metadata:
   name: qdrant-sample
   namespace: demo
 spec:
-  version: "1.17.0"
+  version: "1.20.3"
   replicas: 3
   storageType: Durable
   storage:
@@ -88,7 +88,7 @@ Now, wait until `qdrant-sample` has status `Ready`:
 ```bash
 $ kubectl get qdrant -n demo
 NAME            VERSION   STATUS   AGE
-qdrant-sample   1.17.0    Ready    51s
+qdrant-sample   1.20.3    Ready    51s
 ```
 
 Let's check the Pod container resources:

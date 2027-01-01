@@ -37,7 +37,7 @@ spec:
   databaseRef:
     name: qdrant-sample
   updateVersion:
-    targetVersion: "1.18.0"
+    targetVersion: "1.20.3"
 status:
   conditions:
   - lastTransitionTime: "2024-10-01T10:00:00Z"

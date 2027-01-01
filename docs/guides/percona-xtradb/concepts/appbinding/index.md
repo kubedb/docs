@@ -49,7 +49,7 @@ spec:
   secret:
     name: sample-pxc-auth
   type: kubedb.com/perconaxtradb
-  version: 8.4.3
+  version: 9.7.2
 ```
 
 Here, we are going to describe the sections of an `AppBinding` crd.

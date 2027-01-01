@@ -54,7 +54,7 @@ metadata:
   name: milvus-standalone
   namespace: demo
 spec:
-  version: "2.6.11"
+  version: "3.0.7"
   topology:
     mode: Standalone
   objectStorage:
@@ -95,8 +95,8 @@ Watch the `Milvus` object until its `STATUS` becomes `Ready`:
 ```bash
 $ kubectl get milvuses.kubedb.com -n demo -w
 NAME                VERSION   STATUS         AGE
-milvus-standalone   2.6.11    Provisioning   24s
-milvus-standalone   2.6.11    Ready          4m
+milvus-standalone   3.0.7    Provisioning   24s
+milvus-standalone   3.0.7    Ready          4m
 ```
 
 KubeDB first brings up the internal etcd (`milvus-standalone-etcd`, three pods), then starts Milvus. Expect the database to take a few minutes to become `Ready`, longer on the first run while images are pulled.
@@ -184,7 +184,7 @@ spec:
     kind: Secret
     name: milvus-standalone-auth
   type: kubedb.com/milvus
-  version: 2.6.11
+  version: 3.0.7
 ```
 
 ## Connect and Run Basic Operations

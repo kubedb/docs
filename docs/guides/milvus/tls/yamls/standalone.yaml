@@ -4,7 +4,7 @@ metadata:
   name: milvus-standalone
   namespace: demo
 spec:
-  version: "2.6.11"
+  version: "3.0.7"
   topology:
     mode: Standalone
   objectStorage:

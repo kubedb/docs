@@ -80,7 +80,7 @@ spec:
   tlsSecret:
     name: redis1-client-cert
   type: kubedb.com/redis
-  version: 8.2.2
+  version: 8.2.13
 ```
 
 Here, we are going to describe the sections of an `AppBinding` crd.

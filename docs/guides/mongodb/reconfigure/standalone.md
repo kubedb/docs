@@ -40,7 +40,7 @@ Now, we are going to deploy a  `MongoDB` standalone using a supported version by
 
 ### Prepare MongoDB Standalone Database
 
-Now, we are going to deploy a `MongoDB` standalone database with version `8.0.17`.
+Now, we are going to deploy a `MongoDB` standalone database with version `9.0.8`.
 
 ### Deploy MongoDB standalone 
 
@@ -69,7 +69,7 @@ metadata:
   name: mg-standalone
   namespace: demo
 spec:
-  version: "8.0.17"
+  version: "9.0.8"
   storageType: Durable
   storage:
     storageClassName: "standard"

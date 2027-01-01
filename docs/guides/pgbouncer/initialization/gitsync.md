@@ -42,7 +42,7 @@ Prepare a KubeDB Postgres cluster using this [tutorial](/docs/guides/postgres/cl
 
 ### Prepare PgBouncer
 
-Now, we are going to deploy a `PgBouncer` with version `1.24.0`.
+Now, we are going to deploy a `PgBouncer` with version `1.26.2`.
 
 ## From Public Git Repository
 
@@ -57,7 +57,7 @@ metadata:
   name: pb
   namespace: demo
 spec:
-  version: "1.24.0"
+  version: "1.26.2"
   replicas: 1
   database:
     syncUsers: true
@@ -96,7 +96,7 @@ Now, wait until `pb` has status `Ready`. i.e,
 ```bash
 $ kubectl get PgBouncer -n demo
 NAME   VERSION   STATUS   AGE
-pb     1.24.0    Ready    49m
+pb     1.26.2    Ready    49m
 
 ```
 
@@ -160,7 +160,7 @@ metadata:
   name: pb
   namespace: demo
 spec:
-  version: "1.24.0"
+  version: "1.26.2"
   replicas: 1
   database:
     syncUsers: true
@@ -206,7 +206,7 @@ Once the database reaches the `Ready` state, you can verify the data using the m
 ```bash
 $ kubectl get PgBouncer -n demo
 NAME   VERSION   STATUS   AGE
-pb     1.24.0    Ready    8m
+pb     1.26.2    Ready    8m
 
 ```
 ```bash
@@ -277,7 +277,7 @@ spec:
         # run as git sync user 
         securityContext:
           runAsUser: 65533
-  version: "1.24.0"
+  version: "1.26.2"
   replicas: 1
   deletionPolicy: WipeOut
 ```
@@ -291,7 +291,7 @@ OOnce the database reaches the `Ready` state, you can verify the data using the 
 ```bash
 $ kubectl get PgBouncer -n demo
 NAME   VERSION   STATUS   AGE
-pb     1.24.0    Ready    19m
+pb     1.26.2    Ready    19m
 
 ```
 ```bash

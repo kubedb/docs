@@ -221,7 +221,7 @@ metadata:
     blueprint.kubestash.com/name: postgres-default-backup-blueprint
     blueprint.kubestash.com/namespace: demo
 spec:
-  version: "18.3"
+  version: "19.0"
   replicas: 3
   standbyMode: Hot
   streamingMode: Synchronous
@@ -421,7 +421,7 @@ metadata:
     kubestash.com/app-ref-namespace: demo
     kubestash.com/repo-name: default-blueprint
   annotations:
-    kubedb.com/db-version: "18.3"
+    kubedb.com/db-version: "19.0"
   name: default-blueprint-appbinding-samgres-frequent-backup-1725533628
   namespace: demo
   ownerReferences:
@@ -580,7 +580,7 @@ metadata:
     variables.kubestash.com/targetName: sample-postgres-2
     variables.kubestash.com/targetedDatabase: postgres
 spec:
-  version: "18.3"
+  version: "19.0"
   replicas: 3
   standbyMode: Hot
   streamingMode: Synchronous
@@ -776,7 +776,7 @@ metadata:
     - kubestash.com/cleanup
   generation: 1
   labels:
-    kubedb.com/db-version: "18.3"
+    kubedb.com/db-version: "19.0"
     kubestash.com/app-ref-kind: Postgres
     kubestash.com/app-ref-name: sample-postgres-2
     kubestash.com/app-ref-namespace: demo

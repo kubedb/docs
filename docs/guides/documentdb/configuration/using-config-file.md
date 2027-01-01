@@ -79,7 +79,7 @@ metadata:
   name: documentdb-cls-sample
   namespace: demo
 spec:
-  version: 'pg17-0.109.0'
+  version: 'pg17-1.2.0'
   storageType: Durable
   deletionPolicy: Delete
   replicas: 3
@@ -172,7 +172,7 @@ metadata:
   name: documentdb-sa-sample
   namespace: demo
 spec:
-  version: 'pg17-0.109.0'
+  version: 'pg17-1.2.0'
   storageType: Durable
   deletionPolicy: Delete
   replicas: 1
@@ -220,7 +220,7 @@ metadata:
   name: documentdb-sa-sample
   namespace: demo
 spec:
-  version: 'pg17-0.109.0'
+  version: 'pg17-1.2.0'
   storageType: Durable
   deletionPolicy: Delete
   replicas: 1
@@ -258,7 +258,7 @@ On a healthy instance the auto-tuner emits a `pgtune.conf` derived from `profile
 
 > [!NOTE]
 > **Standalone provisioning limitation in the test environment.** On the cluster used to
-> capture this guide, standalone (`replicas: 1`) DocumentDB instances on version `pg17-0.109.0`
+> capture this guide, standalone (`replicas: 1`) DocumentDB instances on version `pg17-1.2.0`
 > did not finish bootstrapping: the standalone PetSet is rendered with only the `documentdb`
 > container (the `documentdb-coordinator` sidecar that runs `initdb` on the clustered topology
 > is absent), so the internal PostgreSQL data directory is never created and port `10260` never

@@ -52,7 +52,7 @@ metadata:
   name: quick-postgres
   namespace: demo
 spec:
-  version: "18.3"
+  version: "19.0"
   storageType: Durable
   storage:
     storageClassName: "standard"

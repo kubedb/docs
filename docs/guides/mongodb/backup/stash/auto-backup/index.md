@@ -154,7 +154,7 @@ metadata:
   annotations:
     stash.appscode.com/backup-blueprint: mongodb-backup-template
 spec:
-  version: "8.0.17"
+  version: "9.0.8"
   storageType: Durable
   storage:
     storageClassName: "standard"
@@ -329,7 +329,7 @@ metadata:
     stash.appscode.com/backup-blueprint: mongodb-backup-template
     stash.appscode.com/schedule: "*/3 * * * *"
 spec:
-  version: "8.0.17"
+  version: "9.0.8"
   storageType: Durable
   storage:
     storageClassName: "standard"
@@ -515,7 +515,7 @@ metadata:
     stash.appscode.com/backup-blueprint: mongodb-backup-template
     params.stash.appscode.com/args: "--db=testdb"
 spec:
-  version: "8.0.17"
+  version: "9.0.8"
   storageType: Durable
   storage:
     storageClassName: "standard"

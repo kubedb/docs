@@ -63,7 +63,7 @@ Now, we are going to deploy a `ClickHouse` cluster using a supported version by 
 
 #### Deploy ClickHouse Cluster
 
-In this section, we are going to deploy a ClickHouse cluster with version `26.2.6`.  Then, in the next section we will set up autoscaling for this database using `ClickHouseAutoscaler` CRD. Below is the YAML of the `ClickHouse` CR that we are going to create,
+In this section, we are going to deploy a ClickHouse cluster with version `26.8.57`.  Then, in the next section we will set up autoscaling for this database using `ClickHouseAutoscaler` CRD. Below is the YAML of the `ClickHouse` CR that we are going to create,
 
 ```yaml
 apiVersion: kubedb.com/v1alpha2
@@ -72,7 +72,7 @@ metadata:
   name: clickhouse-prod
   namespace: demo
 spec:
-  version: 26.2.6
+  version: 26.8.57
   clusterTopology:
     clickHouseKeeper:
       externallyManaged: false

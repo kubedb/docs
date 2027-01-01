@@ -57,7 +57,7 @@ metadata:
   name: weaviate-sample
   namespace: demo
 spec:
-  version: 1.33.1
+  version: 1.37.12
   replicas: 3
   storageType: Durable
   storage:

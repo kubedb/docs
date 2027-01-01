@@ -4,7 +4,7 @@ metadata:
   name: qdrant-grafana-demo
   namespace: demo
 spec:
-  version: "1.17.0"
+  version: "1.20.3"
   deletionPolicy: WipeOut
   storage:
     storageClassName: "standard"

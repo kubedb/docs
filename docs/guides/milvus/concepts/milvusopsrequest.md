@@ -33,7 +33,7 @@ spec:
   databaseRef:
     name: milvus-cluster
   updateVersion:
-    targetVersion: 2.6.11
+    targetVersion: 3.0.7
   timeout: 5m
   apply: IfReady
 ```
@@ -232,7 +232,7 @@ Used when `spec.type: UpdateVersion`.
 ```yaml
 spec:
   updateVersion:
-    targetVersion: 2.6.11
+    targetVersion: 3.0.7
 ```
 
 `targetVersion` must name an existing `MilvusVersion`.

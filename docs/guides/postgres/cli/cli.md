@@ -65,7 +65,7 @@ metadata:
 spec:
   authSecret:
     name: postgres-demo-auth
-  version: "18.3"
+  version: "19.0"
 status:
   creationTime: 2017-12-12T05:46:16Z
   phase: Running
@@ -86,10 +86,10 @@ NAME                    VERSION     STATUS      AGE
 es/elasticsearch-demo   2.3.1       Running     17m
 
 NAME                VERSION     STATUS  AGE
-pg/postgres-demo    18.3       Running 3h
-pg/postgres-dev     18.3       Running 3h
-pg/postgres-prod    18.3       Running 3h
-pg/postgres-qa      18.3       Running 3h
+pg/postgres-demo    19.0       Running 3h
+pg/postgres-dev     19.0       Running 3h
+pg/postgres-prod    19.0       Running 3h
+pg/postgres-qa      19.0       Running 3h
 
 NAME                                DATABASE                BUCKET              STATUS      AGE
 snap/postgres-demo-20170605-073557  pg/postgres-demo        gs:bucket-name      Succeeded   9m

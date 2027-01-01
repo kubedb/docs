@@ -38,7 +38,7 @@ spec:
   databaseRef:
     name: druid-prod
   updateVersion:
-    targetVersion: 36.0.0
+    targetVersion: 39.0.0
 status:
   conditions:
     - lastTransitionTime: "2024-07-25T18:22:38Z"

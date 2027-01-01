@@ -42,10 +42,10 @@ Milvus is an open-source vector database built to power embedding similarity sea
 
 KubeDB supports the following Milvus Versions.
 - `2.6.7`
-- `2.6.9`
-- `2.6.11`
-- `2.6.15`
-- `2.6.15-gpu`
+- `2.6.9`, `3.0.7`
+- `2.6.11`, `3.0.7`
+- `2.6.15`, `3.0.7`
+- `2.6.15-gpu`, `3.0.7-gpu`
 - `3.0.0`
 - `3.0.0-gpu`
 

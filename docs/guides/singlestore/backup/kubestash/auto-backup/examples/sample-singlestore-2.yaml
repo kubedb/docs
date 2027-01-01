@@ -11,7 +11,7 @@ metadata:
     variables.kubestash.com/namespace: demo
     variables.kubestash.com/targetName: sample-singlestore-2
 spec:
-  version: "8.9.3"
+  version: "9.0.49"
   topology:
     aggregator:
       replicas: 2

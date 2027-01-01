@@ -6,6 +6,6 @@ metadata:
 spec:
   type: UpdateVersion
   updateVersion:
-    targetVersion: "18.3"
+    targetVersion: "19.0"
   databaseRef:
     name: pg

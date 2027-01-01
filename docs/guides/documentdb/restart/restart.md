@@ -43,7 +43,7 @@ metadata:
   name: documentdb-cls-sample
   namespace: demo
 spec:
-  version: 'pg17-0.109.0'
+  version: 'pg17-1.2.0'
   storageType: Durable
   deletionPolicy: Delete
   replicas: 3

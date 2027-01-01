@@ -31,7 +31,7 @@ metadata:
   name: qdrant-sample
   namespace: demo
 spec:
-  version: "1.17.0"
+  version: "1.20.3"
   replicas: 3
   authSecret:
     name: qdrant-sample-auth

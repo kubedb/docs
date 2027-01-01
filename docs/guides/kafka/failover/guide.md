@@ -113,7 +113,7 @@ issuer.cert-manager.io/kafka-ca-issuer created
 
 ## Deploy Kafka Topology Cluster
 
-For this demo, we are going to provision Kafka version `4.2.0` with 3 controllers and 3 brokers — enough for
+For this demo, we are going to provision Kafka version `4.4.0` with 3 controllers and 3 brokers — enough for
 each pool to independently tolerate a single pod failure. To learn more about the Kafka CR, visit
 [here](/docs/guides/kafka/concepts/kafka.md). Visit [here](/docs/guides/kafka/concepts/kafkaversion.md) to
 learn more about the KafkaVersion CR.
@@ -125,7 +125,7 @@ metadata:
   name: kafka-topology
   namespace: kf-demo
 spec:
-  version: 4.2.0
+  version: 4.4.0
   enableSSL: true
   tls:
     issuerRef:
@@ -176,10 +176,10 @@ Watch the bootstrap progress:
 ```bash
 $ kubectl get kf -n kf-demo -w
 NAME             TYPE                  VERSION   STATUS         AGE
-kafka-topology   kubedb.com/v1alpha2   4.2.0     Provisioning   6s
-kafka-topology   kubedb.com/v1alpha2   4.2.0     Provisioning   14s
-kafka-topology   kubedb.com/v1alpha2   4.2.0     Provisioning   50s
-kafka-topology   kubedb.com/v1alpha2   4.2.0     Ready          68s
+kafka-topology   kubedb.com/v1alpha2   4.4.0     Provisioning   6s
+kafka-topology   kubedb.com/v1alpha2   4.4.0     Provisioning   14s
+kafka-topology   kubedb.com/v1alpha2   4.4.0     Provisioning   50s
+kafka-topology   kubedb.com/v1alpha2   4.4.0     Ready          68s
 ```
 
 Hence, the cluster is ready to use. Let's check the Kubernetes resources created by the operator on the
@@ -199,7 +199,7 @@ NAME                          TYPE        CLUSTER-IP   EXTERNAL-IP   PORT(S)    
 service/kafka-topology-pods   ClusterIP   None         <none>        9092/TCP,9093/TCP,29092/TCP   37m
 
 NAME                                                TYPE               VERSION   AGE
-appbinding.appcatalog.appscode.com/kafka-topology   kubedb.com/kafka   4.2.0     37m
+appbinding.appcatalog.appscode.com/kafka-topology   kubedb.com/kafka   4.4.0     37m
 
 NAME                                                     AGE
 petset.apps.k8s.appscode.com/kafka-topology-broker       37m

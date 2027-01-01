@@ -100,7 +100,7 @@ metadata:
   name: custom-valkey
   namespace: demo
 spec:
-  version: valkey-8.1.1
+  version: valkey-8.1.13
   configuration:
     secretName: rd-configuration
   storage:
@@ -120,7 +120,7 @@ Check if the database is ready
 ```bash
 $ kubectl get redis -n demo
 NAME            VERSION        STATUS   AGE
-custom-valkey   valkey-8.1.1   Ready    32s
+custom-valkey   valkey-8.1.13  Ready    32s
 ```
 
 

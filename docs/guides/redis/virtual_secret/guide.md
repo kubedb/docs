@@ -276,7 +276,7 @@ metadata:
   name: rd
   namespace: demo
 spec:
-  version: 8.2.2
+  version: 8.2.13
   mode: Cluster
   cluster:
     shards: 3
@@ -312,7 +312,7 @@ Now, wait until `rd` has status `Ready`. i.e. ,
 ```shell
 $ kubectl get rd -n demo
 NAME   VERSION   STATUS   AGE
-rd     8.2.2     Ready    18h
+rd     8.2.13    Ready    18h
 ```
 
 Now, lets go ahead and check what secret it is using,

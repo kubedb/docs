@@ -55,7 +55,7 @@ metadata:
   name: redis-cluster
   namespace: demo
 spec:
-  version: 8.2.2
+  version: 8.2.13
   mode: Cluster
   cluster:
     shards: 3
@@ -97,7 +97,7 @@ Wait for it to be `Ready`:
 ```bash
 $ kubectl get redis -n demo redis-cluster
 NAME            VERSION   STATUS   AGE
-redis-cluster   8.2.2     Ready    5m
+redis-cluster   8.2.13    Ready    5m
 ```
 
 Each shard gets its own stats service named `{redis-name}-shard{N}-stats` for the exporter:

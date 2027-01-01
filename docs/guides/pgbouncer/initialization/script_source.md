@@ -64,7 +64,7 @@ metadata:
   name: script-pgbouncer
   namespace: demo
 spec:
-  version: "1.24.0"
+  version: "1.26.2"
   replicas: 1
   database:
     syncUsers: true
@@ -101,7 +101,7 @@ Now, wait until PgBouncer goes in `Ready` state. Verify that it is in `Ready` st
 ```bash
 $ kubectl get pgbouncer -n demo script-pgbouncer
 NAME               VERSION   STATUS   AGE
-script-pgbouncer   1.24.0    Ready    2m
+script-pgbouncer   1.26.2    Ready    2m
 ```
 
 ## Verify Initialization

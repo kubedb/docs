@@ -72,7 +72,7 @@ metadata:
   name: hanadb-custom-config
   namespace: demo
 spec:
-  version: "2.0.82"
+  version: "2.0.88"
   replicas: 1
   configuration:
     secretName: hanadb-configuration
@@ -97,7 +97,7 @@ Wait for the database to become `Ready`:
 ```bash
 $ kubectl get hanadb.kubedb.com -n demo hanadb-custom-config
 NAME                   VERSION   STATUS   AGE
-hanadb-custom-config   2.0.82    Ready    24m
+hanadb-custom-config   2.0.88    Ready    24m
 ```
 
 ## Verify the Configuration

@@ -47,7 +47,7 @@ metadata:
   name: sample-mariadb
   namespace: demo
 spec:
-  version: "12.3.2"
+  version: "13.1.2"
   replicas: 3
   storageType: Durable
   storage:
@@ -72,7 +72,7 @@ Now, wait until `sample-mariadb` has status `Ready`. i.e,
 ```bash
 $ kubectl get mariadb -n demo
 NAME             VERSION   STATUS   AGE
-sample-mariadb   12.3.2    Ready    9m17s
+sample-mariadb   13.1.2    Ready    9m17s
 ```
 
 ```bash

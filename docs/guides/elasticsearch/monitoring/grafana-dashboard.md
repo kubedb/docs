@@ -55,7 +55,7 @@ metadata:
   name: es-grafana-topo
   namespace: grafana-es
 spec:
-  version: "xpack-9.2.3"
+  version: "xpack-9.5.3"
   topology:
     master:
       replicas: 2
@@ -112,7 +112,7 @@ Wait for it to be `Ready`:
 ```bash
 $ kubectl get elasticsearch -n grafana-es es-grafana-topo
 NAME              VERSION       STATUS   AGE
-es-grafana-topo   xpack-9.2.3   Ready    83m
+es-grafana-topo   xpack-9.5.3   Ready    83m
 ```
 
 KubeDB creates a stats service named `{elasticsearch-name}-stats` for the exporter:

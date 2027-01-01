@@ -59,7 +59,7 @@ NAME     VERSION   DB_IMAGE                                       DEPRECATED   A
 1.17.0   1.17.0    docker.io/qdrant/qdrant:v1.17.0-unprivileged                29d
 ```
 
-In this tutorial, we will use `1.17.0` QdrantVersion CR to create a distributed Qdrant cluster.
+In this tutorial, we will use `1.20.3` QdrantVersion CR to create a distributed Qdrant cluster.
 
 ## Deploy Distributed Qdrant
 
@@ -74,7 +74,7 @@ metadata:
   name: qdrant-sample
   namespace: demo
 spec:
-  version: "1.17.0"
+  version: "1.20.3"
   mode: Distributed
   replicas: 3
   storage:
@@ -107,7 +107,7 @@ Let's check the status of the Qdrant object:
 ```bash
 $ kubectl get qdrant -n demo
 NAME            VERSION   STATUS   AGE
-qdrant-sample   1.17.0    Ready    50s
+qdrant-sample   1.20.3    Ready    50s
 ```
 
 To see the distributed nodes, check the pods:

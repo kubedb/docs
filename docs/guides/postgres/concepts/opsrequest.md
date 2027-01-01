@@ -37,7 +37,7 @@ spec:
     name: pg-group
   type: UpdateVersion
   updateVersion:
-    targetVersion: "18.3"
+    targetVersion: "19.0"
 status:
   conditions:
   - lastTransitionTime: "2020-06-11T09:59:05Z"

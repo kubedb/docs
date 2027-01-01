@@ -18,4 +18,4 @@ spec:
         storage: 1Gi
   storageType: Durable
   deletionPolicy: WipeOut
-  version: "18.3"
+  version: "19.0"

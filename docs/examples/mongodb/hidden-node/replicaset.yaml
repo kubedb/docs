@@ -4,7 +4,7 @@ metadata:
   name: mongo-rs-hid
   namespace: demo
 spec:
-  version: "percona-8.0.17"
+  version: "percona-8.3.17"
   replicaSet:
     name: "replicaset"
   podTemplate:

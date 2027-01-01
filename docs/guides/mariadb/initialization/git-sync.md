@@ -52,7 +52,7 @@ spec:
        - --root=/root
        # terminate after one successful sync
        - --one-time 
-  version: "12.3.2"
+  version: "13.1.2"
   storage:
     accessModes:
     - ReadWriteOnce
@@ -80,7 +80,7 @@ Now, wait until `sample-mariadb` has status `Ready`. i.e,
 ```bash
 $ kubectl get mariadb -n demo
 NAME             VERSION   STATUS   AGE
-sample-mariadb   12.3.2   Ready    5m
+sample-mariadb   13.1.2   Ready    5m
 ```
 
 Next, we will connect to the MariaDB database and verify the data inserted from the `*.sql` script stored in the Git repository.
@@ -175,7 +175,7 @@ spec:
        # run as git sync user 
        securityContext:
          runAsUser: 65533
-  version: "12.3.2"
+  version: "13.1.2"
   storage:
     accessModes:
     - ReadWriteOnce
@@ -229,7 +229,7 @@ spec:
        # run as git sync user 
        securityContext:
          runAsUser: 65533
-  version: "12.3.2"
+  version: "13.1.2"
   storage:
     accessModes:
     - ReadWriteOnce

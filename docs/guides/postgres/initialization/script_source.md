@@ -62,7 +62,7 @@ metadata:
   name: script-postgres
   namespace: demo
 spec:
-  version: "18.3"
+  version: "19.0"
   storage:
     storageClassName: "standard"
     accessModes:

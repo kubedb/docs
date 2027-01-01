@@ -39,7 +39,7 @@ metadata:
   name: hanadb-cluster
   namespace: demo
 spec:
-  version: "2.0.82"
+  version: "2.0.88"
   replicas: 2
   storageType: Durable
   topology:
@@ -151,7 +151,7 @@ hanadb-cluster-arbiter-0   1/1     Running   0          15m     arbiter
 
 $ kubectl get hanadb.kubedb.com -n demo hanadb-cluster
 NAME             VERSION   STATUS   AGE
-hanadb-cluster   2.0.82    Ready    22m
+hanadb-cluster   2.0.88    Ready    22m
 ```
 
 ## Cleaning Up

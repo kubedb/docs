@@ -56,7 +56,7 @@ longhorn-static        driver.longhorn.io      Delete          Immediate        
 
 We can see from the output that `longhorn (default)` storage class has `ALLOWVOLUMEEXPANSION` field as true. So, this storage class supports volume expansion. We will use this storage class.
 
-Now, we are going to deploy a `Qdrant` cluster with version `1.17.0`.
+Now, we are going to deploy a `Qdrant` cluster with version `1.20.3`.
 
 #### Deploy Qdrant
 
@@ -69,7 +69,7 @@ metadata:
   name: qdrant-sample
   namespace: demo
 spec:
-  version: "1.17.0"
+  version: "1.20.3"
   replicas: 3
   storage:
     storageClassName: "longhorn"
@@ -93,7 +93,7 @@ Now, wait until `qdrant-sample` has status `Ready`:
 ```bash
 $ kubectl get qdrant -n demo
 NAME             VERSION   STATUS   AGE
-qdrant-sample    1.17.0    Ready    3m47s
+qdrant-sample    1.20.3    Ready    3m47s
 ```
 
 Let's check volume size from the PetSet and from the persistent volumes:

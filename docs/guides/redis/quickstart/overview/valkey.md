@@ -86,7 +86,7 @@ metadata:
   name: valkey-quickstart
   namespace: demo
 spec:
-  version: valkey-8.1.1
+  version: valkey-8.1.13
   storageType: Durable
   storage:
     storageClassName: "standard"
@@ -110,7 +110,7 @@ metadata:
   name: valkey-quickstart
   namespace: demo
 spec:
-  version: valkey-8.1.1
+  version: valkey-8.1.13
   storageType: Durable
   storage:
     storageClassName: "standard"
@@ -141,7 +141,7 @@ KubeDB operator watches for `Redis` objects using Kubernetes api. When a `Redis`
 ```bash
 $ kubectl get rd -n demo
 NAME               VERSION        STATUS   AGE
-valkey-quickstart  valkey-8.1.1   Ready    6m16s
+valkey-quickstart  valkey-8.1.13  Ready    6m16s
 
 $ kubectl describe rd -n demo valkey-quickstart
 Name:         valkey-quickstart
@@ -224,7 +224,7 @@ Spec:
         Storage:         1Gi
     Storage Class Name:  standard
   Storage Type:          Durable
-  Version:               valkey-8.1.1
+  Version:               valkey-8.1.13
 Status:
   Conditions:
     Last Transition Time:  2025-07-31T10:51:06Z
@@ -274,7 +274,7 @@ kind: Redis
 metadata:
   annotations:
     kubectl.kubernetes.io/last-applied-configuration: |
-      {"apiVersion":"kubedb.com/v1","kind":"Redis","metadata":{"annotations":{},"name":"valkey-quickstart","namespace":"demo"},"spec":{"deletionPolicy":"WipeOut","storage":{"accessModes":["ReadWriteOnce"],"resources":{"requests":{"storage":"1Gi"}},"storageClassName":"standard"},"storageType":"Durable","version":"valkey-8.1.1"}}
+      {"apiVersion":"kubedb.com/v1","kind":"Redis","metadata":{"annotations":{},"name":"valkey-quickstart","namespace":"demo"},"spec":{"deletionPolicy":"WipeOut","storage":{"accessModes":["ReadWriteOnce"],"resources":{"requests":{"storage":"1Gi"}},"storageClassName":"standard"},"storageType":"Durable","version":"valkey-8.1.13"}}
   creationTimestamp: "2025-07-31T10:51:06Z"
   finalizers:
   - kubedb.com
@@ -350,7 +350,7 @@ spec:
         storage: 1Gi
     storageClassName: standard
   storageType: Durable
-  version: valkey-8.1.1
+  version: valkey-8.1.13
 status:
   conditions:
   - lastTransitionTime: "2025-07-31T10:51:06Z"
@@ -430,7 +430,7 @@ Now, you can run the following command to get all redis resources in demo namesp
 ```bash
 $ kubectl get redis,secret,pvc -n demo
 NAME                                VERSION        STATUS   AGE
-redis.kubedb.com/valkey-quickstart  valkey-8.1.1   Halted   19m
+redis.kubedb.com/valkey-quickstart  valkey-8.1.13  Halted   19m
 
 NAME                              TYPE                       DATA   AGE
 secret/valkey-quickstart-auth     kubernetes.io/basic-auth   2      19m
@@ -454,7 +454,7 @@ When the database is resumed successfully, you can see the database Status is se
 ```bash
 $ kubectl get rd -n demo
 NAME                VERSION        STATUS   AGE
-valkey-quickstart   valkey-8.1.1   Ready    20m
+valkey-quickstart   valkey-8.1.13  Ready    20m
 ```
 
 Now, If you again exec into the `pod` and look for previous data, you will see that, all the data persists.

@@ -57,7 +57,7 @@ NAME     VERSION   DB_IMAGE                                       DEPRECATED   A
 
 Notice the `DEPRECATED` column. `true` means that QdrantVersion is deprecated for the current KubeDB version and KubeDB will not work for that version.
 
-In this tutorial, we will use `1.17.0` QdrantVersion CR to create a Qdrant cluster. To know more about what `QdrantVersion` CR is and why there may be variation in version names, please visit [here](/docs/guides/qdrant/concepts/catalog.md).
+In this tutorial, we will use `1.20.3` QdrantVersion CR to create a Qdrant cluster. To know more about what `QdrantVersion` CR is and why there may be variation in version names, please visit [here](/docs/guides/qdrant/concepts/catalog.md).
 
 ## Create a Qdrant Database
 
@@ -72,7 +72,7 @@ metadata:
   name: qdrant-sample
   namespace: demo
 spec:
-  version: "1.17.0"
+  version: "1.20.3"
   mode: "Standalone"
   storage:
     storageClassName: "standard"
@@ -91,7 +91,7 @@ qdrant.kubedb.com/qdrant-sample created
 
 Here,
 
-- `spec.version` is the name of the QdrantVersion CR where Docker images are specified. In this tutorial, a Qdrant `1.17.0` cluster is created.
+- `spec.version` is the name of the QdrantVersion CR where Docker images are specified. In this tutorial, a Qdrant `1.20.3` cluster is created.
 - `spec.mode` specifies the Qdrant deployment mode `Standalone` or `Distributed`.
 - `spec.storage` specifies the size and StorageClass of the PVC that will be dynamically allocated to store data for each Qdrant pod. This storage spec will be passed to the Petset created by KubeDB operator to run database pods.
 - `spec.deletionPolicy` specifies what KubeDB should do when a user tries to delete the `Qdrant` CR. Deletion policy `DoNotTerminate` prevents deletion of this object if the admission webhook is enabled.
@@ -103,9 +103,9 @@ Now, let's watch the progress of creating the `Qdrant` cluster:
 ```bash
 $ kubectl get qdrant -n demo qdrant-sample -w
 NAME             VERSION   STATUS         AGE
-qdrant-sample    1.17.0    Provisioning   5s
-qdrant-sample    1.17.0    Provisioning   30s
-qdrant-sample    1.17.0    Ready          2m
+qdrant-sample    1.20.3    Provisioning   5s
+qdrant-sample    1.20.3    Provisioning   30s
+qdrant-sample    1.20.3    Ready          2m
 ```
 
 ## Describe Qdrant
@@ -175,7 +175,7 @@ Spec:
         Storage:         1Gi
     Storage Class Name:  standard
   Storage Type:          Durable
-  Version:               1.17.0
+  Version:               1.20.3
 Status:
   Conditions:
     Last Transition Time:  2026-05-14T08:43:57Z
@@ -251,7 +251,7 @@ kind: Qdrant
 metadata:
   annotations:
     kubectl.kubernetes.io/last-applied-configuration: |
-      {"apiVersion":"kubedb.com/v1alpha2","kind":"Qdrant","metadata":{"annotations":{},"name":"qdrant-sample","namespace":"demo"},"spec":{"deletionPolicy":"WipeOut","mode":"Standalone","storage":{"accessModes":["ReadWriteOnce"],"resources":{"requests":{"storage":"1Gi"}},"storageClassName":"standard"},"version":"1.17.0"}}
+      {"apiVersion":"kubedb.com/v1alpha2","kind":"Qdrant","metadata":{"annotations":{},"name":"qdrant-sample","namespace":"demo"},"spec":{"deletionPolicy":"WipeOut","mode":"Standalone","storage":{"accessModes":["ReadWriteOnce"],"resources":{"requests":{"storage":"1Gi"}},"storageClassName":"standard"},"version":"1.20.3"}}
   creationTimestamp: "2026-05-14T08:43:57Z"
   finalizers:
   - kubedb.com
@@ -308,7 +308,7 @@ spec:
         storage: 1Gi
     storageClassName: standard
   storageType: Durable
-  version: 1.17.0
+  version: 1.20.3
 status:
   conditions:
   - lastTransitionTime: "2026-05-14T08:43:57Z"
@@ -453,7 +453,7 @@ items:
     metadata:
       annotations:
         kubectl.kubernetes.io/last-applied-configuration: |
-          {"apiVersion":"kubedb.com/v1alpha2","kind":"Qdrant","metadata":{"annotations":{},"name":"qdrant-sample","namespace":"demo"},"spec":{"deletionPolicy":"WipeOut","mode":"Standalone","storage":{"accessModes":["ReadWriteOnce"],"resources":{"requests":{"storage":"1Gi"}},"storageClassName":"standard"},"version":"1.17.0"}}
+          {"apiVersion":"kubedb.com/v1alpha2","kind":"Qdrant","metadata":{"annotations":{},"name":"qdrant-sample","namespace":"demo"},"spec":{"deletionPolicy":"WipeOut","mode":"Standalone","storage":{"accessModes":["ReadWriteOnce"],"resources":{"requests":{"storage":"1Gi"}},"storageClassName":"standard"},"version":"1.20.3"}}
       creationTimestamp: "2026-05-14T08:44:00Z"
       generation: 2
       labels:
@@ -486,7 +486,7 @@ items:
       secret:
         name: qdrant-sample-auth
       type: kubedb.com/qdrant
-      version: 1.17.0
+      version: 1.20.3
 kind: List
 metadata:
   resourceVersion: ""

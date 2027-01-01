@@ -57,7 +57,7 @@ NAME     VERSION   DB_IMAGE                                  DEPRECATED   AGE
 
 Notice the `DEPRECATED` column. `true` means that the `WeaviateVersion` is deprecated for the current KubeDB version and KubeDB will not work for that version.
 
-In this tutorial, we will use the `1.33.1` WeaviateVersion CR to create a Weaviate cluster.
+In this tutorial, we will use the `1.37.12` WeaviateVersion CR to create a Weaviate cluster.
 
 ## Create a Weaviate Database
 
@@ -72,7 +72,7 @@ metadata:
   name: weaviate-sample
   namespace: demo
 spec:
-  version: 1.33.1
+  version: 1.37.12
   replicas: 3
   storageType: Durable
   storage:
@@ -109,7 +109,7 @@ weaviate.kubedb.com/weaviate-sample created
 
 Here,
 
-- `spec.version` is the name of the `WeaviateVersion` CR where the Docker images are specified. In this tutorial, a Weaviate `1.33.1` cluster is created.
+- `spec.version` is the name of the `WeaviateVersion` CR where the Docker images are specified. In this tutorial, a Weaviate `1.37.12` cluster is created.
 - `spec.replicas` specifies the number of Weaviate nodes that form the cluster. A multi-node cluster lets Weaviate replicate collections across nodes for high availability.
 - `spec.storageType` can be `Durable` or `Ephemeral`. `Durable` uses a PersistentVolumeClaim; `Ephemeral` uses an `emptyDir`.
 - `spec.storage` specifies the size and StorageClass of the PVC that will be dynamically allocated to store data for each Weaviate pod. This storage spec will be passed to the PetSet created by the KubeDB operator to run database pods.
@@ -122,9 +122,9 @@ Now, let's watch the progress of creating the `Weaviate` cluster:
 ```bash
 $ kubectl get weaviate -n demo weaviate-sample -w
 NAME              TYPE                  VERSION   STATUS         AGE
-weaviate-sample   kubedb.com/v1alpha2   1.33.1    Provisioning   6s
-weaviate-sample   kubedb.com/v1alpha2   1.33.1    Provisioning   2m
-weaviate-sample   kubedb.com/v1alpha2   1.33.1    Ready          5m21s
+weaviate-sample   kubedb.com/v1alpha2   1.37.12   Provisioning   6s
+weaviate-sample   kubedb.com/v1alpha2   1.37.12   Provisioning   2m
+weaviate-sample   kubedb.com/v1alpha2   1.37.12   Ready          5m21s
 ```
 
 ## Describe Weaviate
@@ -190,7 +190,7 @@ Spec:
         Storage:         1Gi
     Storage Class Name:  longhorn
   Storage Type:          Durable
-  Version:               1.33.1
+  Version:               1.37.12
 Status:
   Conditions:
     Last Transition Time:  2026-06-30T17:23:54Z
@@ -325,7 +325,7 @@ spec:
         storage: 1Gi
     storageClassName: longhorn
   storageType: Durable
-  version: 1.33.1
+  version: 1.37.12
 status:
   conditions:
   - lastTransitionTime: "2026-06-30T17:23:54Z"
@@ -452,7 +452,7 @@ KubeDB creates an AppBinding CR that holds the necessary information to connect 
 ```bash
 $ kubectl get appbinding -n demo
 NAME              TYPE                  VERSION   AGE
-weaviate-sample   kubedb.com/weaviate   1.33.1    5m20s
+weaviate-sample   kubedb.com/weaviate   1.37.12   5m20s
 
 $ kubectl get appbinding -n demo weaviate-sample -o yaml
 ```
@@ -493,7 +493,7 @@ spec:
   secret:
     name: weaviate-sample-auth
   type: kubedb.com/weaviate
-  version: 1.33.1
+  version: 1.37.12
 ```
 
 You can use this AppBinding to connect with the Weaviate cluster from external applications, including KubeStash for backup and restore.

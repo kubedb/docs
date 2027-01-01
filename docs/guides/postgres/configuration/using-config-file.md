@@ -93,7 +93,7 @@ metadata:
   name: custom-postgres
   namespace: demo
 spec:
-  version: "18.3"
+  version: "19.0"
   configuration:
     secretName: pg-configuration
   storage:
@@ -156,7 +156,7 @@ Now, we will check if the database has started with the custom configuration we 
  / #
  ## login as user "postgres". no authentication required from inside the pod because it is using trust authentication local connection.
 / # psql -U postgres
-psql (18.3)
+psql (19.0)
 Type "help" for help.
 
 ## query for "max_connections"

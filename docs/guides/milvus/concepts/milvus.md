@@ -34,7 +34,7 @@ metadata:
   name: milvus-standalone
   namespace: demo
 spec:
-  version: "2.6.11"
+  version: "3.0.7"
   topology:
     mode: Standalone
   objectStorage:
@@ -76,7 +76,7 @@ metadata:
   name: milvus-cluster
   namespace: demo
 spec:
-  version: "2.6.11"
+  version: "3.0.7"
   objectStorage:
     configSecret:
       name: milvus-cluster-storage-config

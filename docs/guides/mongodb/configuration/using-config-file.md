@@ -94,7 +94,7 @@ metadata:
   name: mgo-custom-config
   namespace: demo
 spec:
-  version: "8.0.17"
+  version: "9.0.8"
   storageType: Durable
   storage:
     storageClassName: "standard"

@@ -113,7 +113,7 @@ secret/deep-storage-config created
 
 ### Deploy Druid Cluster
 
-In this section, we are going to deploy a Druid topology cluster with monitoring enabled and with version `36.0.0`.  Then, in the next section we will set up autoscaling for this cluster using `DruidAutoscaler` CRD. Below is the YAML of the `Druid` CR that we are going to create,
+In this section, we are going to deploy a Druid topology cluster with monitoring enabled and with version `39.0.0`.  Then, in the next section we will set up autoscaling for this cluster using `DruidAutoscaler` CRD. Below is the YAML of the `Druid` CR that we are going to create,
 
 ```yaml
 apiVersion: kubedb.com/v1alpha2
@@ -122,7 +122,7 @@ metadata:
   name: druid-cluster
   namespace: demo
 spec:
-  version: 36.0.0
+  version: 39.0.0
   deepStorage:
     type: s3
     configSecret:
@@ -170,11 +170,11 @@ Now, wait until `druid-cluster` has status `Ready`. i.e,
 ```bash
 $ kubectl get dr -n demo -w
 NAME          TYPE            VERSION   STATUS         AGE
-druid-cluster    kubedb.com/v1alpha2    36.0.0          Provisioning   0s
-druid-cluster    kubedb.com/v1alpha2    36.0.0          Provisioning   24s
+druid-cluster    kubedb.com/v1alpha2    39.0.0          Provisioning   0s
+druid-cluster    kubedb.com/v1alpha2    39.0.0          Provisioning   24s
 .
 .
-druid-cluster    kubedb.com/v1alpha2   36.0.0           Ready          2m20s
+druid-cluster    kubedb.com/v1alpha2   39.0.0           Ready          2m20s
 ```
 
 Let's check volume size from petset, and from the persistent volume,

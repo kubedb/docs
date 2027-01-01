@@ -4,7 +4,7 @@ metadata:
   name: ch-standalone
   namespace: demo
 spec:
-  version: 26.2.6
+  version: 26.8.57
   configuration:
     secretName: clickhouse-configuration
   replicas: 1

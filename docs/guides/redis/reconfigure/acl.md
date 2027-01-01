@@ -36,7 +36,7 @@ metadata:
   name: redis-instance
   namespace: demo
 spec:
-  version: 8.2.2
+  version: 8.2.13
   mode: Cluster
   cluster:
     shards: 3
@@ -86,7 +86,7 @@ Apply both the Secret and the Redis CR. Wait until the Redis resource becomes Re
 kubectl create -f https://github.com/kubedb/docs/raw/{{< param "info.version" >}}/docs/examples/redis/reconfigure/acl/old-acl-secret.yaml
 kubectl create -f https://github.com/kubedb/docs/raw/{{< param "info.version" >}}/docs/examples/redis/reconfigure/acl/redis.yaml
 kubectl get rd -n demo
-# expect: redis-instance  8.2.2  Ready
+# expect: redis-instance  8.2.13  Ready
 ```
 
 ## 3. Verify loaded ACL users

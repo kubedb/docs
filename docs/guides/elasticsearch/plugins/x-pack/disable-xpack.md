@@ -91,7 +91,7 @@ metadata:
   name: es-xpack-disabled
   namespace: demo
 spec:
-  version: xpack-9.2.3
+  version: xpack-9.5.3
   disableSecurity: true
   storage:
     storageClassName: "standard"
@@ -114,7 +114,7 @@ Wait for Elasticsearch to be ready,
 ```bash
 $ kubectl get es -n demo es-xpack-disabled
 NAME                VERSION   STATUS    AGE
-es-xpack-disabled   xpack-9.2.3     Running   6m14s
+es-xpack-disabled   xpack-9.5.3     Running   6m14s
 ```
 
 ## Connect to Elasticsearch Database
@@ -174,7 +174,7 @@ $ curl "localhost:9200/_nodes/_all/settings?pretty"
       "transport_address" : "10.244.1.7:9300",
       "host" : "10.244.1.7",
       "ip" : "10.244.1.7",
-      "version" : "xpack-9.2.3",
+      "version" : "xpack-9.5.3",
       "build_flavor" : "default",
       "build_type" : "docker",
       "build_hash" : "1c1faf1",

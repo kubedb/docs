@@ -41,7 +41,7 @@ Weaviate is an open-source, AI-native vector database that stores both objects a
 ## Supported Weaviate Versions
 
 KubeDB supports the following Weaviate versions.
-- `1.33.1`
+- `1.33.1`, `1.37.12`
 
 > The listed versions are the ones shipped with the `WeaviateVersion` catalog in your KubeDB installation. Run `kubectl get weaviateversions` to see the versions available in your cluster.
 

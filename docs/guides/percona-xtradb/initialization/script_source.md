@@ -62,7 +62,7 @@ metadata:
   name: script-pxc
   namespace: demo
 spec:
-  version: "8.4.3"
+  version: "9.7.2"
   replicas: 3
   storageType: Durable
   storage:
@@ -97,7 +97,7 @@ Now, wait until PerconaXtraDB goes in `Ready` state. Verify that the cluster is 
 ```bash
 $ kubectl get perconaxtradb -n demo script-pxc
 NAME         VERSION   STATUS   AGE
-script-pxc   8.4.3     Ready    3m
+script-pxc   9.7.2     Ready    3m
 ```
 
 You can use `kubectl dba describe` command to view which resources have been created by KubeDB for this PerconaXtraDB object:
@@ -217,7 +217,7 @@ Spec:
       API Group:  
       Kind:       
       Name:       script-pxc-replication
-  Version:        8.4.3
+  Version:        9.7.2
 Status:
   Conditions:
     Last Transition Time:  2026-07-01T11:40:55Z

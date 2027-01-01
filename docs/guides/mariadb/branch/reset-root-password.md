@@ -23,7 +23,7 @@ This tutorial demonstrates a same-cluster MariaDB branch in a different namespac
 - Read the [branching overview](/docs/operatormanual/branching/overview.md) to understand how branches work.
 - Complete the [single-cluster Courier installation](/docs/operatormanual/branching/setup.md#single-cluster-installation), including KubeDB and the Branch CRD.
 - Have a working Ceph RBD StorageClass supporting copy-on-write cloning and a compatible snapshot class. See [snapshot configuration](/docs/operatormanual/branching/snapshots.md).
-- Ensure MariaDB version `12.3.2` is available in the installed KubeDB catalog, and use branching-capable KubeDB and database images.
+- Ensure MariaDB version `13.1.2` is available in the installed KubeDB catalog, and use branching-capable KubeDB and database images.
 - Run the commands against the same Kubernetes context. Your account must be able to create databases and Branches, read auth Secrets, inspect pods, and open a shell in database pods.
 - Install KubeDB Ops Manager with MariaDB RotateAuth support and the `MariaDBOpsRequest` CRD. Courier creates the rotation request automatically.
 - Allow the source pod to connect to the source and branch database Services on port `3306` for the authentication checks.
@@ -48,7 +48,7 @@ metadata:
   name: mariadb-reset-source
   namespace: demo
 spec:
-  version: "12.3.2"
+  version: "13.1.2"
   replicas: 3
   topology:
     mode: GaleraCluster

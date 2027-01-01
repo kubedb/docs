@@ -243,7 +243,7 @@ metadata:
   name: qdrant-monitoring
   namespace: demo
 spec:
-  version: "1.17.0"
+  version: "1.20.3"
   storage:
     storageClassName: "standard"
     accessModes:
@@ -285,7 +285,7 @@ Now, wait for the database to go into `Ready` state.
 ```bash
 $ kubectl get qdrant -n demo qdrant-monitoring
 NAME                VERSION   STATUS   AGE
-qdrant-monitoring   1.17.0    Ready    48s
+qdrant-monitoring   1.20.3    Ready    48s
 ```
 
 KubeDB will create a separate stats service with name `{qdrant cr name}-stats` for monitoring purpose.

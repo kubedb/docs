@@ -58,7 +58,7 @@ metadata:
   name: sample-sdb
   namespace: demo
 spec:
-  version: "8.9.3"
+  version: "9.0.49"
   topology:
     aggregator:
       replicas: 2
@@ -118,7 +118,7 @@ Now, wait until `sample-sdb` has status `Ready`. i.e,
 ```bash
 $ kubectl get sdb -n demo
 NAME         TYPE                  VERSION   STATUS   AGE
-sample-sdb   kubedb.com/v1alpha2   8.9.3    Ready    38m
+sample-sdb   kubedb.com/v1alpha2   9.0.49   Ready    38m
 
 ```
 

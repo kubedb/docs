@@ -39,4 +39,4 @@ spec:
     storageClassName: linode-block-storage
   storageType: Durable
   deletionPolicy: WipeOut
-  version: "18.3"
+  version: "19.0"

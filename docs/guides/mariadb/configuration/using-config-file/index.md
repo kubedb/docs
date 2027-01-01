@@ -103,7 +103,7 @@ metadata:
   name: sample-mariadb
   namespace: demo
 spec:
-  version: "12.3.2"
+  version: "13.1.2"
   configuration:
     secretName: md-configuration
   storageType: Durable
@@ -129,7 +129,7 @@ sample-mariadb-0   1/1     Running   0          21s
 
 $ kubectl get mariadb -n demo 
 NAME             VERSION   STATUS   AGE
-sample-mariadb   12.3.2    Ready    71s
+sample-mariadb   13.1.2    Ready    71s
 ```
 
 We can see the database is in ready phase so it can accept conncetion.

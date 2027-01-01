@@ -78,7 +78,7 @@ spec:
   secret:
     name: sample-mgo-rs-auth
   type: kubedb.com/mongodb
-  version: "8.0.17"
+  version: "9.0.8"
 ```
 
 Here, we are going to describe the sections of an `AppBinding` crd.

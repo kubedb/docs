@@ -42,7 +42,7 @@ metadata:
   name: redis-demo
   namespace: demo
 spec:
-  version: "8.2.2"
+  version: "8.2.13"
   mode: Standalone
   storage:
     storageClassName: "standard"
@@ -81,7 +81,7 @@ Now, wait until `redis-demo` has status `Ready`. i.e,
 ```bash
 $ kubectl get Redis -n demo
 NAME             VERSION   STATUS   AGE
-redis-demo        8.2.2    Ready    5m
+redis-demo        8.2.13   Ready    5m
 ```
 
 Next, we will connect to the Redis database and verify the data inserted from the `*.sh` script stored in the Git repository.
@@ -157,7 +157,7 @@ metadata:
   name: redis-demo
   namespace: demo
 spec:
-  version: 8.2.2
+  version: 8.2.13
   mode: Cluster
   init:
     script:
@@ -205,7 +205,7 @@ Once the database reaches the `Ready` state, you can verify the data using the m
 ```shell
 kubectl get redis -n demo 
 NAME         VERSION   STATUS   AGE
-redis-demo   8.2.2     Ready    48m
+redis-demo   8.2.13    Ready    48m
 
 ```
 ```shell
@@ -238,7 +238,7 @@ metadata:
   name: redis-demo
   namespace: demo
 spec:
-  version: 8.2.2
+  version: 8.2.13
   mode: Cluster
   init:
     script:
@@ -278,7 +278,7 @@ Once the database reaches the `Ready` state, you can verify the data using the m
 ```shell
 kubectl get redis -n demo 
 NAME         VERSION   STATUS   AGE
-redis-demo   8.2.2     Ready    48m
+redis-demo   8.2.13    Ready    48m
 
 ```
 ```shell

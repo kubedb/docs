@@ -97,7 +97,7 @@ metadata:
   name: rabbitmq-tls
   namespace: demo
 spec:
-  version: "4.2.4"
+  version: "4.4.1"
   tls:
     issuerRef:
       apiGroup: "cert-manager.io"
@@ -125,7 +125,7 @@ Now, wait until `rabbitmq-tls created` has status `Ready`. i.e,
 $ watch kubectl get rm -n demo
 Every 2.0s: kubectl get rm -n demo
 NAME            VERSION     STATUS     AGE
-rabbitmq-tls    4.2.4      Ready      14s
+rabbitmq-tls    4.4.1      Ready      14s
 ```
 
 ## Cleaning up

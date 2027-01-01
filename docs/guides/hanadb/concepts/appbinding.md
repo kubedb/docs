@@ -39,7 +39,7 @@ metadata:
     app.kubernetes.io/name: hanadbs.kubedb.com
 spec:
   type: kubedb.com/hanadb
-  version: 2.0.82
+  version: 2.0.88
   appRef:
     apiGroup: kubedb.com
     kind: HanaDB
